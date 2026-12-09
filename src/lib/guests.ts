@@ -1,4 +1,5 @@
 import "server-only";
+import { moveMemberships } from "@/lib/groups";
 import { recomputeRatingsSafely } from "@/lib/mmr";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -145,6 +146,7 @@ export async function resolveLink(
       await tx.update(matchRevision).set({ players: replacePlayer(r.players, guestId, targetId) }).where(eq(matchRevision.id, r.id));
     }
     await tx.update(matchPlayer).set({ playerId: targetId }).where(eq(matchPlayer.playerId, guestId));
+    await moveMemberships(tx, guestId, targetId);
     await tx
       .update(player)
       .set({ mergedIntoPlayerId: targetId, claimedAt: now })

@@ -18,6 +18,9 @@ interface Props {
   recent: PlayerSummary[];
   /** Guests I created before (guest history). */
   myGuests: PlayerSummary[];
+  /** My groups with their members, for group matches (M6). */
+  groups?: { id: string; name: string; members: PlayerSummary[] }[];
+  initialGroupId?: string | null;
   /** Propose-an-edit mode for an existing match (M3). */
   edit?: { matchId: string; sets: SetScore[]; endedEarly: boolean };
 }
@@ -41,7 +44,18 @@ function isSuperSet(format: MatchFormat, index: number): boolean {
   return format === "best_of_3_super_tb" && index === 2;
 }
 
-export function MatchForm({ meId, today, initialDate, initialFormat, initialSlots, recent, myGuests, edit }: Props) {
+export function MatchForm({
+  meId,
+  today,
+  initialDate,
+  initialFormat,
+  initialSlots,
+  recent,
+  myGuests,
+  groups = [],
+  initialGroupId = null,
+  edit,
+}: Props) {
   const t = useTranslations("match");
   const tc = useTranslations("confirm");
   const router = useRouter();
@@ -50,6 +64,8 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
   const [playedOn, setPlayedOn] = useState(initialDate);
   const [playedAt, setPlayedAt] = useState("");
   const [location, setLocation] = useState("");
+  const [groupId, setGroupId] = useState<string | null>(initialGroupId);
+  const groupMembersList = groups.find((g) => g.id === groupId)?.members ?? [];
   const [format, setFormat] = useState<MatchFormat>(initialFormat);
   const [endedEarly, setEndedEarly] = useState(edit?.endedEarly ?? false);
   const [note, setNote] = useState("");
@@ -109,6 +125,7 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
       playedOn,
       playedAt: playedAt || null,
       location: location || null,
+      groupId: edit ? undefined : groupId,
       format,
       endedEarly,
       teams: [
@@ -132,7 +149,7 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
         return;
       }
       if (addAnother) {
-        const qs = new URLSearchParams({ date: playedOn, format, players: ids.join(","), saved: res.id });
+        const qs = new URLSearchParams({ date: playedOn, format, players: ids.join(","), saved: res.id, ...(groupId ? { group: groupId } : {}) });
         router.push(`/matches/new?${qs}`);
         setSets(Array.from({ length: setsToWin(format) }, emptySet));
         setEndedEarly(false);
@@ -197,6 +214,19 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
           <span>{t("location")}</span>
           <input value={location} maxLength={80} onChange={(e) => setLocation(e.target.value)} />
         </label>
+        {groups.length > 0 ? (
+          <label className="field">
+            <span>{t("group")}</span>
+            <select value={groupId ?? ""} onChange={(e) => setGroupId(e.target.value || null)}>
+              <option value="">{t("noGroup")}</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <label className="field">
           <span>{t("format")}</span>
           <select value={format} onChange={(e) => changeFormat(e.target.value as MatchFormat)}>
@@ -360,6 +390,7 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
       {picking !== null ? (
         <PlayerPicker
           recent={recent}
+          groupMembers={groupMembersList.filter((p) => p.id !== meId)}
           myGuests={myGuests}
           exclude={slots.filter((p): p is PlayerSummary => !!p).map((p) => p.id)}
           onPick={pick}
@@ -372,12 +403,14 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
 
 function PlayerPicker({
   recent,
+  groupMembers,
   myGuests,
   exclude,
   onPick,
   onClose,
 }: {
   recent: PlayerSummary[];
+  groupMembers: PlayerSummary[];
   myGuests: PlayerSummary[];
   exclude: string[];
   onPick: (p: PlayerSummary) => void;
@@ -405,8 +438,11 @@ function PlayerPicker({
 
   const name = query.trim();
   const shown = name ? results : null;
-  const list = (shown ?? recent).filter((p) => !exclude.includes(p.id));
-  const guestList = shown ? [] : myGuests.filter((p) => !exclude.includes(p.id) && !recent.some((r) => r.id === p.id));
+  const inGroup = shown ? [] : groupMembers.filter((p) => !exclude.includes(p.id));
+  const list = (shown ?? recent).filter((p) => !exclude.includes(p.id) && !inGroup.some((g) => g.id === p.id));
+  const guestList = shown
+    ? []
+    : myGuests.filter((p) => !exclude.includes(p.id) && !recent.some((r) => r.id === p.id) && !inGroup.some((g) => g.id === p.id));
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("pickPlayer")}>
@@ -421,6 +457,21 @@ function PlayerPicker({
           <span>{t("search")}</span>
           <input autoFocus value={query} maxLength={40} onChange={(e) => setQuery(e.target.value)} />
         </label>
+        {inGroup.length > 0 ? (
+          <>
+            <div className="section">{t("groupMembers")}</div>
+            <ul className={styles.results}>
+              {inGroup.map((p) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => onPick(p)}>
+                    {p.displayName} <small>@{p.handle}</small>
+                    {p.userId === null ? <small> · {t("guest")}</small> : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         <div className="section">{shown ? t("results") : t("recent")}</div>
         <ul className={styles.results}>
           {list.map((p) => (

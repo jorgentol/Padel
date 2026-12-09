@@ -22,6 +22,7 @@ import {
   type TeamResult,
   type Totals,
 } from "@/domain/stats";
+import { memberIds } from "@/lib/groups";
 import { resultColumns, todayIn, type PlayerSummary } from "@/lib/matches";
 
 interface TeamResultRow extends Record<string, unknown> {
@@ -96,7 +97,7 @@ export async function playersById(ids: string[]): Promise<Map<string, RankedPlay
 }
 
 /** Who may appear in the global ranking: registered, not deleted, not hidden. */
-const listable = (p: RankedPlayer | undefined): p is RankedPlayer =>
+const globallyListable = (p: RankedPlayer | undefined): p is RankedPlayer =>
   !!p && p.userId !== null && p.deletedAt === null && !p.hideFromRankings;
 
 export interface Rankings {
@@ -109,6 +110,11 @@ export async function rankings(sort: SortKey, period: Period, groupId?: string |
   const ptotals = playerTotals(results);
   const dtotals = duoTotals(results);
   const people = await playersById([...ptotals.keys()]);
+  // A group leaderboard shows its members, guests included; the global one
+  // only registered players who did not hide themselves.
+  const members = groupId ? await memberIds(groupId) : null;
+  const listable = (p: RankedPlayer | undefined): p is RankedPlayer =>
+    members ? !!p && p.deletedAt === null && members.has(p.id) : globallyListable(p);
 
   const playerRows: { item: RankedPlayer; totals: Totals; mmr: number }[] = [];
   for (const [id, totals] of ptotals) {

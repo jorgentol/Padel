@@ -148,7 +148,8 @@
       "future_date": "De datum ligt in de toekomst.",
       "invalid_input": "Er klopt iets niet in het formulier.",
       "invalid_score": "De uitslag is niet geldig.",
-      "generic": "Opslaan is niet gelukt. Probeer het opnieuw."
+      "generic": "Opslaan is niet gelukt. Probeer het opnieuw.",
+      "not_in_group": "Iedereen in een groepswedstrijd moet lid zijn van de groep (gasten worden automatisch toegevoegd)."
     },
     "listTitle": "Wedstrijden",
     "filterAll": "Alle",
@@ -173,7 +174,10 @@
     "notFound": "Wedstrijd niet gevonden.",
     "new": "Nieuwe wedstrijd",
     "none": "Geen wedstrijden.",
-    "myGuests": "Mijn gasten"
+    "myGuests": "Mijn gasten",
+    "group": "Groep",
+    "noGroup": "Geen groep (alleen de algemene ranglijst)",
+    "groupMembers": "Groepsleden"
   },
   "confirm": {
     "title": "Bevestiging",
@@ -311,6 +315,67 @@
     "calibrating": "Kalibreren {done}/{total}",
     "mmrHistory": "MMR-verloop",
     "mmrChange": "MMR-wijziging",
-    "mmrHint": "Iedereen begint op 1000. Je eerste 10 wedstrijden tellen dubbel."
+    "mmrHint": "Iedereen begint op 1000. Je eerste 10 wedstrijden tellen dubbel.",
+    "periodLabel": "Periode"
+  },
+  "groups": {
+    "myGroups": "Groepen",
+    "title": "Groepen",
+    "intro": "Een groep is een besloten kring met een eigen ranglijst, bijvoorbeeld je vrijdagclub. Groepswedstrijden tellen ook mee voor de algemene ranglijst.",
+    "none": "Je zit nog niet in een groep.",
+    "create": "Groep maken",
+    "name": "Groepsnaam",
+    "createButton": "Maken",
+    "members": "{count, plural, one {# lid} other {# leden}}",
+    "role": {
+      "owner": "Eigenaar",
+      "admin": "Beheerder",
+      "member": "Lid"
+    },
+    "leaderboard": "Ranglijst",
+    "recent": "Recente wedstrijden",
+    "noMatches": "Nog geen wedstrijden in deze groep.",
+    "addMatch": "Wedstrijd invoeren in deze groep",
+    "memberList": "Leden",
+    "guest": "gast",
+    "makeAdmin": "Maak beheerder",
+    "makeMember": "Maak lid",
+    "makeOwner": "Maak eigenaar",
+    "remove": "Verwijderen",
+    "leave": "Groep verlaten",
+    "confirmLeave": "Deze groep verlaten?",
+    "invite": "Mensen uitnodigen",
+    "inviteHint": "Iedereen met de link kan lid worden na het inloggen.",
+    "valid": "Geldig voor",
+    "days": "{count, plural, one {# dag} other {# dagen}}",
+    "forever": "Altijd geldig",
+    "maxUses": "Max. aantal keer (leeg: onbeperkt)",
+    "createInvite": "Link maken",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "activeInvites": "Actieve links",
+    "uses": "{uses} keer gebruikt",
+    "usesOf": "{uses} van {max} gebruikt",
+    "expires": "tot {date}",
+    "revoke": "Intrekken",
+    "joinTitle": "Lid worden van een groep",
+    "joinText": "Je bent uitgenodigd voor “{name}” ({members}).",
+    "joinButton": "Lid worden",
+    "alreadyMember": "Je bent al lid.",
+    "open": "Groep openen",
+    "invalidInvite": "Deze uitnodigingslink werkt niet.",
+    "problem": {
+      "revoked": "Deze uitnodiging is ingetrokken.",
+      "expired": "Deze uitnodiging is verlopen.",
+      "used_up": "Deze uitnodiging is opgebruikt.",
+      "not_found": "Deze uitnodigingslink bestaat niet."
+    },
+    "errors": {
+      "invalid_name": "Gebruik 2 tot 60 tekens.",
+      "not_allowed": "Dat mag je niet doen.",
+      "last_owner": "Een groep heeft minstens één eigenaar nodig. Maak eerst iemand anders eigenaar.",
+      "not_found": "Niet gevonden.",
+      "invalid_input": "Controleer de invoer."
+    }
   }
 }

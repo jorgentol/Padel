@@ -7,7 +7,7 @@ export const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
 /** Route segments and words that must never be a handle. */
 export const RESERVED_HANDLES = new Set([
-  "admin", "api", "app", "claim", "deleted", "duos", "groups", "guest", "help",
+  "admin", "api", "app", "claim", "deleted", "duos", "groups", "guest", "help", "join",
   "login", "logout", "matches", "me", "new", "players", "rankings", "settings",
   "static", "support", "system",
 ]);

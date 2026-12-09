@@ -2,6 +2,7 @@
 // `pnpm db:generate` and commit the new migration.
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   date,
   index,
@@ -140,7 +141,7 @@ export const match = pgTable(
     playedOn: date("played_on", { mode: "string" }).notNull(),
     playedAt: time("played_at"),
     location: text("location"),
-    groupId: uuid("group_id"),
+    groupId: uuid("group_id").references((): AnyPgColumn => grp.id, { onDelete: "set null" }),
     format: matchFormat("format").notNull().default("best_of_3"),
     status: matchStatus("status").notNull().default("pending"),
     endedEarly: boolean("ended_early").notNull().default(false),
@@ -275,6 +276,59 @@ export const guestLinkRequest = pgTable(
   ],
 );
 
+export const groupRole = pgEnum("group_role", ["owner", "admin", "member"]);
+
+/** A private group with its own leaderboard (section 9). Table "grp": "group" is reserved. */
+export const grp = pgTable(
+  "grp",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    createdByPlayerId: uuid("created_by_player_id")
+      .notNull()
+      .references(() => player.id),
+    isPrivate: boolean("is_private").notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("grp_slug_uidx").on(sql`lower(${t.slug})`)],
+);
+
+export const groupMember = pgTable(
+  "group_member",
+  {
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => grp.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => player.id),
+    role: groupRole("role").notNull().default("member"),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.groupId, t.playerId] }), index("group_member_player_idx").on(t.playerId)],
+);
+
+export const groupInvite = pgTable(
+  "group_invite",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => grp.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    createdByPlayerId: uuid("created_by_player_id")
+      .notNull()
+      .references(() => player.id),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    maxUses: integer("max_uses"),
+    uses: integer("uses").notNull().default(0),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("group_invite_group_idx").on(t.groupId)],
+);
+
 /** One MMR change per player per rated match; rebuilt by the replay (section 8a). */
 export const ratingEvent = pgTable(
   "rating_event",
@@ -295,6 +349,10 @@ export const ratingEvent = pgTable(
 );
 
 export type User = typeof user.$inferSelect;
+export type Group = typeof grp.$inferSelect;
+export type GroupMember = typeof groupMember.$inferSelect;
+export type GroupInvite = typeof groupInvite.$inferSelect;
+export type GroupRole = (typeof groupRole.enumValues)[number];
 export type Player = typeof player.$inferSelect;
 export type Match = typeof match.$inferSelect;
 export type MatchRevision = typeof matchRevision.$inferSelect;

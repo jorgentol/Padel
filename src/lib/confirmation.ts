@@ -1,4 +1,5 @@
 import "server-only";
+import { admitToGroup, memberIds } from "@/lib/groups";
 import { recomputeRatingsSafely } from "@/lib/mmr";
 import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -209,13 +210,15 @@ export async function proposeRevision(me: Player, view: MatchView, raw: unknown)
   if (denied) return { ok: false, error: { code: denied } };
 
   const current = [...view.revision.players.team1, ...view.revision.players.team2];
-  const checked = await checkResult(me, parsed.data, current);
+  const groupId = view.match.groupId;
+  const checked = await checkResult(me, parsed.data, groupId ? [...current, ...(await memberIds(groupId))] : current);
   if (!checked.ok) return checked;
   const { teams, sets, result } = checked.value;
   const now = new Date();
 
-  await getDb().transaction(async (tx) => {
+  const admitted = await getDb().transaction(async (tx) => {
     const [m] = await tx.select().from(match).where(eq(match.id, view.match.id)).for("update");
+    if (groupId && (await admitToGroup(tx, groupId, me, [...teams.team1, ...teams.team2]))) return false;
     const [{ maxNo }] = await tx
       .select({ maxNo: sql<number>`coalesce(max(${matchRevision.revisionNo}), 0)::int` })
       .from(matchRevision)
@@ -249,7 +252,9 @@ export async function proposeRevision(me: Player, view: MatchView, raw: unknown)
         confirmedAt: null,
       })
       .where(eq(match.id, m.id));
+    return true;
   });
+  if (!admitted) return { ok: false, error: { code: "not_in_group" } };
   const status = (await refreshStatus(view.match.id)) ?? "pending";
   if (view.match.status === "confirmed" && status !== "confirmed") await recomputeRatingsSafely();
   return { ok: true, status };
