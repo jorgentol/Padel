@@ -15,7 +15,7 @@ export default async function RankingsPage({ searchParams }: PageProps<"/ranking
   const data = await rankings(sort, period, null, MIN_MATCHES);
 
   return (
-    <main className="wrap">
+    <main className="wrap wide">
       <SiteHeader />
       <header className="row">
         <h1>{t("rankingsTitle")}</h1>
