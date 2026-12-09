@@ -61,13 +61,23 @@ jobs:
             -e POSTGRES_DB=padel -e POSTGRES_USER=padel -e POSTGRES_PASSWORD=ci postgres:17-alpine
           until docker exec db pg_isready -U padel -d padel; do sleep 1; done
           docker run -d --name app --network padel -p 3000:3000 \
-            -e DATABASE_URL=postgres://padel:ci@db:5432/padel padel:ci
+            -e DATABASE_URL=postgres://padel:ci@db:5432/padel \
+            -e BETTER_AUTH_SECRET=ci-only-secret-ci-only-secret-0123456789 \
+            -e BETTER_AUTH_URL=http://localhost:3000 \
+            -e GOOGLE_CLIENT_ID=ci -e GOOGLE_CLIENT_SECRET=ci \
+            padel:ci
+          ok=0
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:3000/api/health; then echo; exit 0; fi
+            if curl -fsS http://localhost:3000/api/health; then echo; ok=1; break; fi
             sleep 1
           done
-          docker logs app
-          exit 1
+          if [ "$ok" != 1 ]; then docker logs app; exit 1; fi
+          # Pages that use the auth library render, and the API answers.
+          curl -fsS -o /dev/null http://localhost:3000/
+          curl -fsS http://localhost:3000/login | grep -q "Google"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/me)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/settings)" = 307
+          curl -fsS http://localhost:3000/api/auth/ok
 
       - name: Log in to GHCR
         if: github.event_name == 'push'

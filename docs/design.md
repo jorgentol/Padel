@@ -81,7 +81,8 @@ Keep the domain logic in `/src/domain` as pure functions with full unit test cov
 - Redirect URIs: `https://padel.jorgentol.com/api/auth/callback/<provider>`. `BETTER_AUTH_URL` sets the public base URL so the app works behind the proxy.
 - Account linking: if a new login has the same **verified** email as an existing user, link it to that user.
 - First login creates a player profile: display name (from the provider, editable), unique handle (slug), optional avatar from the provider.
-- Admin: users whose email is in `ADMIN_EMAILS` get role `admin` (can resolve disputes, merge guest players, delete abusive content).
+- Admin: users whose email is in `ADMIN_EMAILS` get role `admin` (can resolve disputes, merge guest players, delete abusive content). Checked at request time, not stored, so changing the env var takes effect on restart.
+- Development and tests: a name-only test login, on with `pnpm dev` or `ENABLE_DEV_LOGIN=1`. Never enabled in production.
 
 ## 4. Players and guest players
 
@@ -99,7 +100,8 @@ Better Auth owns `user`, `session`, `account`, `verification`. App tables (UUID 
 ```
 player
   id, user_id (nullable, unique; null = guest), display_name, handle (unique),
-  avatar_url, created_by_player_id (for guests), claimed_at, locale
+  avatar_url, created_by_player_id (for guests), claimed_at, locale,
+  hide_from_rankings (bool), deleted_at (account deleted; row kept for history)
 
 grp  ("group" is reserved)
   id, name, slug (unique), created_by, is_private (default true)

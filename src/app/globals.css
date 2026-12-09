@@ -110,3 +110,29 @@ a{color:var(--court)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .card p{margin:0}
 .features{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.topbar .brand{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--court);text-decoration:none;font-size:1.1rem}
+.topbar .menu{display:flex;align-items:center;gap:14px;font-size:.95rem}
+.topbar .menu a{color:var(--fg);text-decoration:none;font-weight:600}
+button.link{border:0;padding:0;color:var(--muted);font-weight:600;font-size:.95rem}
+.button{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:14px;font-weight:600;font-size:1.05rem;border:1px solid var(--line);color:var(--fg)}
+.button.primary,button.primary{background:var(--court);border-color:var(--court);color:#fff}
+.stack{display:flex;flex-direction:column;gap:10px}
+.provider{padding:14px;font-weight:600;font-size:1.05rem;background:var(--surface)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.field input,.field select{font:inherit;font-size:1.1rem;text-transform:none;letter-spacing:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.field input[aria-invalid="true"]{border-color:#c0392b}
+.field small{text-transform:none;letter-spacing:0;font-size:.85rem}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:1rem}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--court)}
+.check small{display:block}
+.error{color:#c0392b;margin:0;font-size:.9rem}
+.alert{margin:0;padding:10px 14px;border-radius:12px;border:1px solid #c0392b;background:color-mix(in srgb,#c0392b 10%,var(--surface))}
+button.danger{background:#c0392b;border-color:#c0392b;color:#fff;flex:1;padding:10px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}
+.row button{padding:8px 14px;font-weight:600}
+.tag.ok{color:var(--court);font-weight:600}
+.profile{flex-direction:row;align-items:center;gap:14px;text-decoration:none;color:var(--fg)}
+.profile .name{display:block}
+.avatar{border-radius:50%;object-fit:cover;flex-shrink:0;display:inline-grid;place-items:center;background:var(--court);color:#fff;font-family:var(--display);font-weight:800;font-size:1.2rem}
+form.card > button[type="submit"]{padding:12px;font-weight:600}

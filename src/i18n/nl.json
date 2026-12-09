@@ -12,11 +12,66 @@
     "featureConfirm": "De andere spelers keuren de uitslag goed",
     "featureStats": "Ranglijsten per speler en per duo",
     "featureGroups": "Eigen groepen met een eigen ranglijst",
-    "comingSoon": "Inloggen komt binnenkort."
+    "signIn": "Inloggen",
+    "welcome": "Hallo {name}",
+    "signedInIntro": "Je bent ingelogd. Wedstrijden invoeren en de ranglijsten komen in de volgende versies.",
+    "yourProfile": "Jouw profiel",
+    "handle": "@{handle}"
   },
   "language": {
     "label": "Taal",
     "nl": "Nederlands",
     "en": "English"
+  },
+  "nav": {
+    "home": "Home",
+    "settings": "Instellingen",
+    "signOut": "Uitloggen",
+    "admin": "Beheer"
+  },
+  "login": {
+    "title": "Inloggen",
+    "intro": "Log in met een account dat je al hebt. Er is geen wachtwoord nodig voor deze site.",
+    "continueWith": "Verder met {provider}",
+    "noProviders": "Er is nog geen inlogmethode ingesteld. De beheerder moet Google, Microsoft of een OIDC-provider configureren.",
+    "error": "Inloggen is niet gelukt. Probeer het opnieuw.",
+    "devTitle": "Testlogin (alleen ontwikkeling)",
+    "devHint": "Maakt een testaccount aan met deze naam. Staat nooit aan in productie.",
+    "devName": "Naam",
+    "devSubmit": "Inloggen als testgebruiker",
+    "privacy": "We tonen alleen je weergavenaam en handle aan andere spelers. Je e-mailadres blijft privé."
+  },
+  "settings": {
+    "title": "Instellingen",
+    "profile": "Profiel",
+    "displayName": "Weergavenaam",
+    "displayNameHint": "Zo zien andere spelers je.",
+    "handle": "Handle",
+    "handleHint": "Kleine letters, cijfers en streepjes. Wordt gebruikt in de link naar je profiel.",
+    "language": "Taal",
+    "hideFromRankings": "Verberg mij uit de algemene ranglijst",
+    "hideFromRankingsHint": "Je blijft zichtbaar in wedstrijden en in je eigen groepen.",
+    "save": "Opslaan",
+    "saved": "Opgeslagen.",
+    "logins": "Gekoppelde logins",
+    "loginsHint": "Koppel nog een account om ook daarmee in te loggen.",
+    "linked": "Gekoppeld",
+    "link": "Koppelen",
+    "danger": "Account verwijderen",
+    "dangerHint": "Je inloggegevens worden verwijderd. Je wedstrijden blijven bestaan voor de andere spelers, maar dan als 'Verwijderde speler'. Dit kan niet ongedaan worden gemaakt.",
+    "dangerConfirm": "Ja, verwijder mijn account",
+    "dangerSubmit": "Account verwijderen",
+    "errors": {
+      "displayName": "Vul een naam in van 1 tot 40 tekens.",
+      "too_short": "De handle moet minstens 3 tekens zijn.",
+      "too_long": "De handle mag maximaal 30 tekens zijn.",
+      "invalid_characters": "Gebruik alleen kleine letters, cijfers en losse streepjes (niet aan het begin of eind).",
+      "reserved": "Deze handle is gereserveerd.",
+      "taken": "Deze handle is al in gebruik.",
+      "confirm": "Vink het vakje aan om te bevestigen."
+    }
+  },
+  "player": {
+    "deleted": "Verwijderde speler"
   }
 }
