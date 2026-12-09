@@ -218,8 +218,28 @@ export const matchSet = pgTable(
   (t) => [primaryKey({ columns: [t.revisionId, t.setNo] })],
 );
 
+export const voteKind = pgEnum("vote_kind", ["approve", "object"]);
+
+/** A participant's vote on one revision (M3). The proposer's approval is implicit. */
+export const matchVote = pgTable(
+  "match_vote",
+  {
+    revisionId: uuid("revision_id")
+      .notNull()
+      .references(() => matchRevision.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => player.id),
+    vote: voteKind("vote").notNull(),
+    comment: text("comment"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.revisionId, t.playerId] })],
+);
+
 export type User = typeof user.$inferSelect;
 export type Player = typeof player.$inferSelect;
 export type Match = typeof match.$inferSelect;
 export type MatchRevision = typeof matchRevision.$inferSelect;
 export type MatchSet = typeof matchSet.$inferSelect;
+export type MatchVote = typeof matchVote.$inferSelect;

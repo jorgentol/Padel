@@ -14,12 +14,14 @@
     "featureGroups": "Eigen groepen met een eigen ranglijst",
     "signIn": "Inloggen",
     "welcome": "Hallo {name}",
-    "signedInIntro": "Voer een wedstrijd in nadat je gespeeld hebt. De bevestiging door medespelers en de ranglijsten komen in de volgende versies.",
+    "signedInIntro": "Voer een wedstrijd in nadat je gespeeld hebt. De andere spelers bevestigen de uitslag. De ranglijsten komen in de volgende versie.",
     "yourProfile": "Jouw profiel",
     "handle": "@{handle}",
     "recentMatches": "Mijn laatste wedstrijden",
     "noMatches": "Nog geen wedstrijden. Voer je eerste wedstrijd in.",
-    "allMatches": "Alle wedstrijden"
+    "allMatches": "Alle wedstrijden",
+    "toConfirm": "Te bevestigen",
+    "toConfirmHint": "Klopt de uitslag? Keur goed of stel een wijziging voor."
   },
   "language": {
     "label": "Taal",
@@ -33,7 +35,8 @@
     "admin": "Beheer",
     "addMatch": "Invoeren",
     "matches": "Wedstrijden",
-    "profile": "Profiel"
+    "profile": "Profiel",
+    "toConfirm": "{count, plural, one {# wedstrijd te bevestigen} other {# wedstrijden te bevestigen}}"
   },
   "login": {
     "title": "Inloggen",
@@ -169,5 +172,46 @@
     "notFound": "Wedstrijd niet gevonden.",
     "new": "Nieuwe wedstrijd",
     "none": "Geen wedstrijden."
+  },
+  "confirm": {
+    "title": "Bevestiging",
+    "votes": "{approvals} van {majority} goedkeuringen nodig",
+    "approved": "Akkoord",
+    "objected": "Bezwaar",
+    "waiting": "Nog niet gestemd",
+    "proposer": "Heeft deze versie ingevoerd",
+    "guestNoVote": "Gast, stemt niet mee",
+    "approve": "Klopt, goedkeuren",
+    "object": "Klopt niet",
+    "objectComment": "Wat klopt er niet? (optioneel)",
+    "sendObjection": "Bezwaar indienen",
+    "cancel": "Annuleren",
+    "proposeEdit": "Wijziging voorstellen",
+    "void": "Wedstrijd ongeldig maken",
+    "voidConfirm": "Weet je het zeker? De wedstrijd telt dan nergens meer mee.",
+    "voidYes": "Ja, ongeldig maken",
+    "yourVote": "Jouw stem: {vote}",
+    "changeVote": "Stem wijzigen",
+    "rulesPending": "Zonder bezwaar wordt de uitslag automatisch bevestigd als de termijn verloopt.",
+    "rulesObjected": "Er is bezwaar: zonder meerderheid wordt de wedstrijd betwist als de termijn verloopt.",
+    "rulesDisputed": "Betwiste wedstrijden tellen niet mee. Stel een gecorrigeerde uitslag voor, of laat de invoerder of een beheerder de wedstrijd ongeldig maken.",
+    "rulesConfirmed": "Bevestigd op {date}. Klopt er toch iets niet? Stel een wijziging voor; de wedstrijd telt dan niet mee tot die bevestigd is.",
+    "rulesVoid": "Deze wedstrijd is ongeldig gemaakt en telt nergens mee.",
+    "editTitle": "Wijziging voorstellen",
+    "note": "Toelichting (optioneel)",
+    "sendEdit": "Wijziging voorstellen",
+    "editHint": "Je voorstel vervangt de huidige uitslag. Alle stemmen beginnen opnieuw en er start een nieuwe termijn.",
+    "errors": {
+      "not_a_voter": "Alleen geregistreerde spelers in deze wedstrijd kunnen stemmen.",
+      "is_proposer": "Je hebt deze versie zelf ingevoerd.",
+      "match_closed": "Deze wedstrijd is al afgerond.",
+      "not_a_participant": "Alleen spelers in deze wedstrijd kunnen een wijziging voorstellen.",
+      "match_void": "Deze wedstrijd is ongeldig.",
+      "not_allowed": "Alleen de invoerder of een beheerder kan dit doen.",
+      "already_void": "Deze wedstrijd is al ongeldig.",
+      "confirmed": "Een bevestigde wedstrijd kan alleen een beheerder ongeldig maken.",
+      "not_found": "Wedstrijd niet gevonden.",
+      "generic": "Dat lukte niet. Probeer het opnieuw."
+    }
   }
 }
