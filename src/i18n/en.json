@@ -96,7 +96,8 @@
       "best_of_3": "Best of 3 sets",
       "best_of_3_super_tb": "Best of 3, deciding super tiebreak",
       "one_set": "One set",
-      "best_of_5": "Best of 5 sets"
+      "best_of_5": "Best of 5 sets",
+      "free": "Free: any number of sets"
     },
     "teams": "Teams",
     "teamA": "Team A",
@@ -131,7 +132,7 @@
     "errors": {
       "no_sets": "Enter at least one set.",
       "not_a_number": "Set {set}: invalid number.",
-      "invalid_set_score": "Set {set}: not a valid set score (6-0 to 6-4, 7-5 or 7-6).",
+      "invalid_set_score": "Set {set}: not a valid set score (6-0 to 6-4, 7-5 or 7-6). Played a long set like 12-10? Choose the format \"Free\".",
       "empty_set": "Set {set}: 0-0 is not a set.",
       "invalid_tiebreak": "Set {set}: tiebreak to 7, win by 2, won by the set winner.",
       "tiebreak_not_allowed": "Set {set}: tiebreak points only belong to 7-6.",
@@ -150,7 +151,8 @@
       "invalid_input": "Something in the form is not right.",
       "invalid_score": "The score is not valid.",
       "generic": "Saving did not work. Please try again.",
-      "not_in_group": "Everyone in a group match must be a member of the group (guests are added automatically)."
+      "not_in_group": "Everyone in a group match must be a member of the group (guests are added automatically).",
+      "tied_set": "Set {set}: a set needs a winner. Only the last set may be level, with \"Ended early\" ticked."
     },
     "listTitle": "Matches",
     "filterAll": "All",
@@ -182,7 +184,8 @@
     "noGroupShort": "none",
     "changeGroup": "Change group",
     "saveGroup": "Save group",
-    "changeGroupHint": "Only changes which group leaderboard this match counts in. The result, votes and MMR stay the same. Everyone with an account in the match must be in the group; guests are added to it."
+    "changeGroupHint": "Only changes which group leaderboard this match counts in. The result, votes and MMR stay the same. Everyone with an account in the match must be in the group; guests are added to it.",
+    "freeHint": "Play as many sets as you like, with any game score (12-10 is fine). The team with the most sets wins, then the team with the most games."
   },
   "confirm": {
     "title": "Confirmation",

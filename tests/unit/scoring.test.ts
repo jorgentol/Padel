@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateMatch,
+  FREE_MAX_SETS,
   isUnfinishedSet,
   isUnfinishedTiebreak,
   isValidTiebreak,
@@ -73,6 +74,7 @@ describe("formats", () => {
     expect([setsToWin("best_of_3_super_tb"), maxSets("best_of_3_super_tb")]).toEqual([2, 3]);
     expect([setsToWin("one_set"), maxSets("one_set")]).toEqual([1, 1]);
     expect([setsToWin("best_of_5"), maxSets("best_of_5")]).toEqual([3, 5]);
+    expect([setsToWin("free"), maxSets("free")]).toEqual([1, FREE_MAX_SETS]);
   });
 });
 
@@ -258,5 +260,45 @@ describe("evaluateMatch: ended early (time)", () => {
 describe("evaluateMatch: invalid input never has a winner", () => {
   it("returns winner null when invalid", () => {
     expect(evaluateMatch("best_of_3", [s(6, 5), s(6, 0), s(6, 0)]).winner).toBeNull();
+  });
+});
+
+describe("evaluateMatch: free", () => {
+  it("allows any game score with a winner, including long sets", () => {
+    const r = evaluateMatch("free", [s(10, 12)]);
+    expect(r).toMatchObject({ valid: true, winner: 2, setsWon: [0, 1], gamesWon: [10, 12] });
+    expect(evaluateMatch("free", [s(3, 1)])).toMatchObject({ valid: true, winner: 1 });
+  });
+
+  it("the team with the most sets wins, whatever the number of sets", () => {
+    const r = evaluateMatch("free", [s(6, 4), s(3, 6), s(6, 2), s(6, 1)]);
+    expect(r).toMatchObject({ valid: true, winner: 1, setsWon: [3, 1] });
+    expect(evaluateMatch("free", [s(6, 0), s(6, 0), s(6, 0), s(0, 6), s(0, 6)]).winner).toBe(1);
+  });
+
+  it("level on sets: most games wins, else a draw", () => {
+    expect(evaluateMatch("free", [s(6, 0), s(4, 6)])).toMatchObject({ valid: true, winner: 1 });
+    expect(evaluateMatch("free", [s(6, 4), s(4, 6)])).toMatchObject({ valid: true, winner: null });
+  });
+
+  it("a level set is only allowed as the last set when ended early", () => {
+    expect(codes("free", [s(6, 6)])).toEqual(["tied_set"]);
+    expect(codes("free", [s(5, 5), s(6, 2)], true)).toEqual(["tied_set"]);
+    expect(evaluateMatch("free", [s(6, 2), s(5, 5)], { endedEarly: true })).toMatchObject({ valid: true, winner: 1, decided: false });
+    expect(codes("free", [s(0, 0)])).toEqual(["empty_set"]);
+  });
+
+  it("tiebreak points only when won by one game, and they must match", () => {
+    expect(evaluateMatch("free", [s(7, 6, { tiebreak: { team1: 12, team2: 10 } })]).valid).toBe(true);
+    expect(evaluateMatch("free", [s(11, 10, { tiebreak: { team1: 7, team2: 3 } })]).valid).toBe(true);
+    expect(codes("free", [s(6, 2, { tiebreak: { team1: 7, team2: 3 } })])).toEqual(["tiebreak_not_allowed"]);
+    expect(codes("free", [s(7, 6, { tiebreak: { team1: 3, team2: 7 } })])).toEqual(["invalid_tiebreak"]);
+    expect(codes("free", [s(7, 6, { tiebreak: { team1: 7, team2: 6 } })])).toEqual(["invalid_tiebreak"]);
+  });
+
+  it("no super tiebreak, and at most FREE_MAX_SETS sets", () => {
+    expect(codes("free", [s(10, 8, { superTiebreak: true })])).toEqual(["super_tiebreak_not_allowed"]);
+    expect(codes("free", Array.from({ length: FREE_MAX_SETS + 1 }, () => s(6, 0)))).toEqual(["too_many_sets"]);
+    expect(evaluateMatch("free", [s(6, 6), s(6, 0)]).winner).toBeNull();
   });
 });

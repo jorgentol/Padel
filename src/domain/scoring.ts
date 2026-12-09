@@ -2,9 +2,12 @@
 // Padel. Only game scores per set are recorded, so deuce variants (advantage,
 // golden point, star point) do not matter here. Pure functions, no I/O.
 
-export const MATCH_FORMATS = ["best_of_3", "best_of_3_super_tb", "one_set", "best_of_5"] as const;
+export const MATCH_FORMATS = ["best_of_3", "best_of_3_super_tb", "one_set", "best_of_5", "free"] as const;
 export type MatchFormat = (typeof MATCH_FORMATS)[number];
 export type Team = 1 | 2;
+
+/** Free format: any number of sets (up to this many), the team with the most sets wins. */
+export const FREE_MAX_SETS = 9;
 
 export interface TiebreakPoints {
   team1: number;
@@ -15,7 +18,7 @@ export interface SetScore {
   /** Games, or points for a super tiebreak. */
   team1: number;
   team2: number;
-  /** Optional tiebreak points of a 7-6 set. */
+  /** Optional tiebreak points of a 7-6 set (or of a set won by one game, format free). */
   tiebreak?: TiebreakPoints | null;
   /** Deciding set played as a match tiebreak to 10 (format best_of_3_super_tb). */
   superTiebreak?: boolean;
@@ -25,6 +28,7 @@ export type ScoreErrorCode =
   | "no_sets"
   | "not_a_number"
   | "invalid_set_score"
+  | "tied_set"
   | "empty_set"
   | "invalid_tiebreak"
   | "tiebreak_not_allowed"
@@ -58,9 +62,11 @@ export interface EvaluateOptions {
   endedEarly?: boolean;
 }
 
+/** Sets needed to win; for the free format, the number of sets to start with. */
 export function setsToWin(format: MatchFormat): number {
   switch (format) {
     case "one_set":
+    case "free":
       return 1;
     case "best_of_5":
       return 3;
@@ -70,6 +76,7 @@ export function setsToWin(format: MatchFormat): number {
 }
 
 export function maxSets(format: MatchFormat): number {
+  if (format === "free") return FREE_MAX_SETS;
   return setsToWin(format) * 2 - 1;
 }
 
@@ -150,6 +157,8 @@ function evaluateSet(set: SetScore, index: number, opts: { isDeciding: boolean; 
     return { winner: null, games: [0, 0], errors };
   }
 
+  if (opts.format === "free") return evaluateFreeSet(set, index, opts.mayBeIncomplete);
+
   const winner = normalSetWinner(team1, team2);
   const is76 = Math.max(team1, team2) === 7 && Math.min(team1, team2) === 6;
 
@@ -170,6 +179,28 @@ function evaluateSet(set: SetScore, index: number, opts: { isDeciding: boolean; 
 }
 
 /**
+ * A set in the free format: any game score, as long as one team has more games
+ * (a long set like 12-10 is fine). A level set is only allowed as the last set
+ * of a match that ended early. Tiebreak points are optional when the set was
+ * won by one game.
+ */
+function evaluateFreeSet(set: SetScore, index: number, mayBeIncomplete: boolean): SetOutcome {
+  const errors: ScoreError[] = [];
+  const { team1, team2 } = set;
+  const winner: Team | null = team1 === team2 ? null : team1 > team2 ? 1 : 2;
+  if (set.tiebreak) {
+    const tb = set.tiebreak;
+    if (Math.abs(team1 - team2) !== 1) errors.push({ code: "tiebreak_not_allowed", set: index });
+    else if (!isScore(tb.team1) || !isScore(tb.team2)) errors.push({ code: "not_a_number", set: index });
+    else if (!isValidTiebreak(tb.team1, tb.team2, 7) || (tb.team1 > tb.team2 ? 1 : 2) !== winner) {
+      errors.push({ code: "invalid_tiebreak", set: index });
+    }
+  }
+  if (winner === null && !mayBeIncomplete) errors.push({ code: "tied_set", set: index });
+  return { winner, games: [team1, team2], errors };
+}
+
+/**
  * Validate a match and compute its result. Always returns totals for what
  * could be read, plus every problem found; `valid` is true only without errors.
  */
@@ -184,6 +215,7 @@ export function evaluateMatch(format: MatchFormat, sets: readonly SetScore[], op
     return { valid: false, errors: [{ code: "no_sets" }], winner: null, setsWon, gamesWon, decided: false };
   }
   if (sets.length > maxSets(format)) errors.push({ code: "too_many_sets" });
+  if (format === "free") return evaluateFreeMatch(sets, endedEarly, errors);
 
   let decidedAt = -1;
   sets.forEach((set, index) => {
@@ -216,4 +248,26 @@ export function evaluateMatch(format: MatchFormat, sets: readonly SetScore[], op
 
   const valid = errors.length === 0;
   return { valid, errors, winner: valid ? winner : null, setsWon, gamesWon, decided };
+}
+
+/**
+ * Free format: every set counts, the team with the most sets wins, then the
+ * team with the most games; otherwise it is a draw. The match is decided by
+ * the sets entered, so "ended early" only allows a level or unfinished last set.
+ */
+function evaluateFreeMatch(sets: readonly SetScore[], endedEarly: boolean, errors: ScoreError[]): MatchResult {
+  const setsWon: [number, number] = [0, 0];
+  const gamesWon: [number, number] = [0, 0];
+  sets.forEach((set, index) => {
+    const outcome = evaluateSet(set, index, { isDeciding: false, format: "free", mayBeIncomplete: endedEarly && index === sets.length - 1 });
+    errors.push(...outcome.errors);
+    gamesWon[0] += outcome.games[0];
+    gamesWon[1] += outcome.games[1];
+    if (outcome.winner) setsWon[outcome.winner - 1] += 1;
+  });
+  let winner: Team | null = null;
+  if (setsWon[0] !== setsWon[1]) winner = setsWon[0] > setsWon[1] ? 1 : 2;
+  else if (gamesWon[0] !== gamesWon[1]) winner = gamesWon[0] > gamesWon[1] ? 1 : 2;
+  const valid = errors.length === 0;
+  return { valid, errors, winner: valid ? winner : null, setsWon, gamesWon, decided: !endedEarly };
 }
