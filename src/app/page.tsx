@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/Avatar";
+import { BottomNav } from "@/components/BottomNav";
+import { MatchCard } from "@/components/MatchCard";
 import { SiteHeader } from "@/components/SiteHeader";
+import { listMatchesForPlayer } from "@/lib/matches";
 import { getCurrentUser } from "@/lib/session";
 
 export default async function HomePage() {
   const [user, t] = await Promise.all([getCurrentUser(), getTranslations("home")]);
+  const recent = user ? await listMatchesForPlayer(user.player.id, { limit: 5 }) : [];
   return (
     <main className="wrap">
       <SiteHeader />
@@ -28,7 +32,20 @@ export default async function HomePage() {
               <span className="tag">{t("handle", { handle: user.player.handle })}</span>
             </span>
           </Link>
+          <div className="section">{t("recentMatches")}</div>
+          <div className="archive">
+            {recent.length === 0 ? <p className="hint">{t("noMatches")}</p> : null}
+            {recent.map((v) => (
+              <MatchCard key={v.match.id} view={v} meId={user.player.id} />
+            ))}
+          </div>
+          {recent.length > 0 ? (
+            <Link href="/matches" className="button">
+              {t("allMatches")}
+            </Link>
+          ) : null}
           <p className="hint">{t("signedInIntro")}</p>
+          <BottomNav active="home" />
         </>
       ) : (
         <>

@@ -6,5 +6,11 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
+    coverage: {
+      provider: "v8",
+      include: ["src/domain/**"],
+      // Domain logic must stay fully tested (CLAUDE.md).
+      thresholds: { lines: 100, functions: 100, statements: 100, branches: 95 },
+    },
   },
 });

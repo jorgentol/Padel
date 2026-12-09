@@ -1,7 +1,24 @@
 // Drizzle schema (docs/design.md section 5). After changing this file run
 // `pnpm db:generate` and commit the new migration.
 import { sql } from "drizzle-orm";
-import { boolean, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  time,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { MATCH_FORMATS } from "@/domain/scoring";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -104,5 +121,105 @@ export const player = pgTable(
   (t) => [uniqueIndex("player_handle_uidx").on(sql`lower(${t.handle})`)],
 );
 
+// ---------------------------------------------------------------------------
+// Matches (M2). Results are kept as revisions so edits stay in history (M3).
+// ---------------------------------------------------------------------------
+
+export const matchFormat = pgEnum("match_format", MATCH_FORMATS);
+export const matchStatus = pgEnum("match_status", ["pending", "confirmed", "disputed", "void"]);
+
+export const match = pgTable(
+  "match",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    playedOn: date("played_on", { mode: "string" }).notNull(),
+    playedAt: time("played_at"),
+    location: text("location"),
+    groupId: uuid("group_id"),
+    format: matchFormat("format").notNull().default("best_of_3"),
+    status: matchStatus("status").notNull().default("pending"),
+    endedEarly: boolean("ended_early").notNull().default(false),
+    currentRevisionId: uuid("current_revision_id"),
+    createdByPlayerId: uuid("created_by_player_id")
+      .notNull()
+      .references(() => player.id),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    index("match_status_played_idx").on(t.status, t.playedOn),
+    index("match_group_idx").on(t.groupId),
+  ],
+);
+
+/** Who played on which side. Always mirrors the current revision's players. */
+export const matchPlayer = pgTable(
+  "match_player",
+  {
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => match.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => player.id),
+    team: smallint("team").notNull(), // 1 | 2
+    slot: smallint("slot").notNull(), // 1 | 2
+  },
+  (t) => [
+    primaryKey({ columns: [t.matchId, t.playerId] }),
+    unique("match_player_team_slot_uq").on(t.matchId, t.team, t.slot),
+    index("match_player_player_idx").on(t.playerId),
+  ],
+);
+
+export interface RevisionTeams {
+  team1: [string, string];
+  team2: [string, string];
+}
+
+/** Every proposed version of a match result. */
+export const matchRevision = pgTable(
+  "match_revision",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => match.id, { onDelete: "cascade" }),
+    revisionNo: integer("revision_no").notNull(),
+    proposedByPlayerId: uuid("proposed_by_player_id")
+      .notNull()
+      .references(() => player.id),
+    deadlineAt: timestamp("deadline_at", { withTimezone: true }).notNull(),
+    note: text("note"),
+    endedEarly: boolean("ended_early").notNull().default(false),
+    players: jsonb("players").$type<RevisionTeams>().notNull(),
+    supersededAt: timestamp("superseded_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("match_revision_match_idx").on(t.matchId),
+    unique("match_revision_no_uq").on(t.matchId, t.revisionNo),
+  ],
+);
+
+export const matchSet = pgTable(
+  "match_set",
+  {
+    revisionId: uuid("revision_id")
+      .notNull()
+      .references(() => matchRevision.id, { onDelete: "cascade" }),
+    setNo: smallint("set_no").notNull(),
+    team1Games: smallint("team1_games").notNull(),
+    team2Games: smallint("team2_games").notNull(),
+    tiebreakTeam1Points: smallint("tiebreak_team1_points"),
+    tiebreakTeam2Points: smallint("tiebreak_team2_points"),
+    isSuperTiebreak: boolean("is_super_tiebreak").notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.revisionId, t.setNo] })],
+);
+
 export type User = typeof user.$inferSelect;
 export type Player = typeof player.$inferSelect;
+export type Match = typeof match.$inferSelect;
+export type MatchRevision = typeof matchRevision.$inferSelect;
+export type MatchSet = typeof matchSet.$inferSelect;

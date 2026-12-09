@@ -1,0 +1,21 @@
+.form{display:flex;flex-direction:column;gap:16px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.team{margin:0;text-align:left;gap:8px}
+.team legend{padding:0 4px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;box-sizing:border-box}
+.slotName{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.slotName small{color:var(--muted);font-weight:400}
+.clear{width:32px;height:32px;padding:0;flex-shrink:0;font-size:1.2rem;line-height:1}
+.pick{min-height:44px;padding:8px;color:var(--court);font-weight:600;border-style:dashed}
+.set{gap:8px}
+.setHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.scoreRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.teamLabel{font-family:var(--display);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.03em;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.preview{min-height:1.5em}
+.winner{margin:0;font-family:var(--display);font-weight:800;font-size:1.3rem;text-transform:uppercase;color:var(--court)}
+.errors{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.overlay{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.sheet{width:100%;max-width:520px;max-height:85vh;overflow:auto;box-sizing:border-box}
+.results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.results button{width:100%;text-align:left;padding:12px;font-weight:600}
+.results small{color:var(--muted);font-weight:400}
