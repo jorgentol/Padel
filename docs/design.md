@@ -237,6 +237,7 @@ Rules:
 - When entering a match, optionally pick a group; then players are suggested from that group first. A group match must have all participants in the group (guests are added to it automatically).
 - Group page: leaderboard (players and duos), recent matches, members.
 - The global ranking includes every confirmed match regardless of group. A user setting "hide me from the global ranking" is provided for privacy.
+- Implementation (M6): `src/domain/groups.ts` (roles, invites, group-match check) and `src/lib/groups.ts`. Groups are private: only members see the group page, its leaderboard and `/api/groups/:slug`. Roles: the owner changes roles; owners and admins create and revoke invite links and remove members (admins only plain members); anyone can leave, except the last owner. The group leaderboard lists all members, guests included (hidden-from-ranking does not apply inside a group) and uses only matches tagged with the group (win % from 3 matches). In the match form the group's members are suggested first, and any member may pick a guest who is a member. Edits of a group match follow the same membership rule. When a guest is linked to an account, the guest's memberships move to the account.
 
 ## 10. Pages and UX
 
@@ -275,11 +276,11 @@ GET  /api/matches/:id
 POST /api/matches/:id/votes              {vote:'approve'|'object', comment?}
 POST /api/matches/:id/revisions          {teams?, sets, note?}
 POST /api/matches/:id/void               (creator/admin)
-GET  /api/rankings?type=players|duos&sort=&period=&groupId=
+GET  /api/rankings?type=players|duos&sort=&period=&group=<slug>
 GET  /api/guests                         my guests with match counts
 POST /api/guests/:id/link                {targetPlayerId}   creates a link request
 POST /api/link-requests/:id              {action:'accept'|'decline'|'cancel'}
-POST /api/groups, GET /api/groups/:slug, POST /api/groups/:slug/invites, POST /api/groups/join/:token
+GET|POST /api/groups, GET /api/groups/:slug, POST /api/groups/:slug/invites, POST /api/groups/join/:token
 ```
 
 Authorization rules live in one module (`/src/lib/authz.ts`): only participants vote or propose edits; only group members see private group data; only admins see `/admin`. Validate every body with Zod, return `{error: {code, message}}` on failure. Basic rate limiting on writes (per user, in memory is fine for one replica).

@@ -148,7 +148,8 @@
       "future_date": "The date is in the future.",
       "invalid_input": "Something in the form is not right.",
       "invalid_score": "The score is not valid.",
-      "generic": "Saving did not work. Please try again."
+      "generic": "Saving did not work. Please try again.",
+      "not_in_group": "Everyone in a group match must be a member of the group (guests are added automatically)."
     },
     "listTitle": "Matches",
     "filterAll": "All",
@@ -173,7 +174,10 @@
     "notFound": "Match not found.",
     "new": "New match",
     "none": "No matches.",
-    "myGuests": "My guests"
+    "myGuests": "My guests",
+    "group": "Group",
+    "noGroup": "No group (only the global ranking)",
+    "groupMembers": "Group members"
   },
   "confirm": {
     "title": "Confirmation",
@@ -311,6 +315,67 @@
     "calibrating": "Calibrating {done}/{total}",
     "mmrHistory": "MMR history",
     "mmrChange": "MMR change",
-    "mmrHint": "Everyone starts at 1000. Your first 10 matches count double."
+    "mmrHint": "Everyone starts at 1000. Your first 10 matches count double.",
+    "periodLabel": "Period"
+  },
+  "groups": {
+    "myGroups": "Groups",
+    "title": "Groups",
+    "intro": "A group is a private circle with its own leaderboard, for example your Friday club. Matches in a group still count for the global ranking.",
+    "none": "You are not in a group yet.",
+    "create": "Create a group",
+    "name": "Group name",
+    "createButton": "Create",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "role": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "leaderboard": "Leaderboard",
+    "recent": "Recent matches",
+    "noMatches": "No matches in this group yet.",
+    "addMatch": "Add a match in this group",
+    "memberList": "Members",
+    "guest": "guest",
+    "makeAdmin": "Make admin",
+    "makeMember": "Make member",
+    "makeOwner": "Make owner",
+    "remove": "Remove",
+    "leave": "Leave group",
+    "confirmLeave": "Leave this group?",
+    "invite": "Invite people",
+    "inviteHint": "Anyone with the link can join after signing in.",
+    "valid": "Valid for",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "forever": "No expiry",
+    "maxUses": "Max uses (empty: unlimited)",
+    "createInvite": "Create link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "activeInvites": "Active links",
+    "uses": "{uses} used",
+    "usesOf": "{uses} of {max} used",
+    "expires": "until {date}",
+    "revoke": "Revoke",
+    "joinTitle": "Join a group",
+    "joinText": "You are invited to join “{name}” ({members}).",
+    "joinButton": "Join group",
+    "alreadyMember": "You are already a member.",
+    "open": "Open group",
+    "invalidInvite": "This invite link does not work.",
+    "problem": {
+      "revoked": "This invite was revoked.",
+      "expired": "This invite has expired.",
+      "used_up": "This invite has been used up.",
+      "not_found": "This invite link does not exist."
+    },
+    "errors": {
+      "invalid_name": "Use 2 to 60 characters.",
+      "not_allowed": "You are not allowed to do that.",
+      "last_owner": "A group needs at least one owner. Make someone else owner first.",
+      "not_found": "Not found.",
+      "invalid_input": "Check the input."
+    }
   }
 }

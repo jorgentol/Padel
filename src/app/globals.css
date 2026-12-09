@@ -93,7 +93,7 @@ button:focus-visible{outline:3px solid var(--court);outline-offset:2px}
 .editform{display:flex;flex-direction:column;gap:10px;padding-top:8px;border-top:1px solid var(--line)}
 .egrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .egrid label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:0}
-.egrid input{font:inherit;font-size:1.2rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.egrid input,.egrid select{font:inherit;font-size:1.2rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
 .ebar{display:flex;gap:8px}
 .ebar button{flex:1;padding:10px;font-weight:600}
 .ebar .esave{background:var(--court);border-color:var(--court);color:#fff}
@@ -210,3 +210,15 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .delta{font-variant-numeric:tabular-nums;font-weight:600;font-size:.85rem}
 .delta.up{color:var(--court)}
 .delta.down{color:#c0392b}
+/* M6: groups */
+.grouprow{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--fg)}
+.grouprow small{color:var(--muted)}
+.members,.invites{list-style:none;margin:0;padding:0}
+.card.members{padding:4px 16px}
+.members .member,.invites li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.members .member:first-child,.invites li:first-child{border-top:0}
+.members small,.invites small{color:var(--muted)}
+.members .actions,.invites .actions{display:flex;gap:10px}
+.invites code{font-size:.8rem;word-break:break-all}
+button.link.danger{background:none;border:0;color:#c0392b;flex:none;padding:0}
+header.stackhead{display:block}

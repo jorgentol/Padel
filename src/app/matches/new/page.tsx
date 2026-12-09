@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { MATCH_FORMATS, type MatchFormat } from "@/domain/scoring";
 import { getPickablePlayers, recentPlayers, todayIn, type PlayerSummary } from "@/lib/matches";
+import { groupMembers, myGroups } from "@/lib/groups";
 import { listMyGuests } from "@/lib/guests";
 import { requireUser } from "@/lib/session";
 import { MatchForm } from "./MatchForm";
@@ -18,11 +19,25 @@ export default async function NewMatchPage({ searchParams }: PageProps<"/matches
   const format = one(params.format);
   const ids = (one(params.players) ?? "").split(",").filter(Boolean).slice(0, 4);
 
-  const [recent, carried, guests] = await Promise.all([
+  const [recent, carried, guests, groupList] = await Promise.all([
     recentPlayers(me.player, 8),
     getPickablePlayers(me.player, ids),
     listMyGuests(me.player),
+    myGroups(me.player),
   ]);
+  const groups = await Promise.all(
+    groupList.map(async (g) => ({
+      id: g.id,
+      name: g.name,
+      members: (await groupMembers(g.id))
+        .filter((m) => m.deletedAt === null)
+        .map(({ id, displayName, handle, avatarUrl, userId, deletedAt }) => ({ id, displayName, handle, avatarUrl, userId, deletedAt })),
+    })),
+  );
+  const groupParam = one(params.group);
+  const initialGroupId = groups.some((g) => g.id === groupParam) ? groupParam! : null;
+  // Players carried over from "save and add another" may be another member's guest.
+  for (const g of groups) for (const m of g.members) if (ids.includes(m.id) && !carried.some((c) => c.id === m.id)) carried.push(m);
   const myGuests: PlayerSummary[] = guests.map((g) => ({
     id: g.id,
     displayName: g.displayName,
@@ -57,6 +72,8 @@ export default async function NewMatchPage({ searchParams }: PageProps<"/matches
         initialSlots={slots}
         recent={recent}
         myGuests={myGuests}
+        groups={groups}
+        initialGroupId={initialGroupId}
       />
       <BottomNav active="add" />
     </main>

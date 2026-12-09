@@ -15,6 +15,7 @@ import {
 } from "@/db/schema";
 import { deadlineFrom } from "@/domain/confirmation";
 import { handleCandidates } from "@/domain/handle";
+import { admitToGroup, memberIds } from "@/lib/groups";
 import { evaluateMatch, MATCH_FORMATS, type MatchResult, type SetScore } from "@/domain/scoring";
 
 // ---------------------------------------------------------------------------
@@ -37,6 +38,7 @@ export const newMatchSchema = z.object({
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
     .nullish(),
   location: z.string().trim().max(80).nullish(),
+  groupId: z.uuid().nullish(),
   format: z.enum(MATCH_FORMATS),
   endedEarly: z.boolean().default(false),
   teams: z.tuple([z.tuple([z.uuid(), z.uuid()]), z.tuple([z.uuid(), z.uuid()])]),
@@ -51,6 +53,7 @@ export type CreateMatchError =
   | { code: "not_a_participant" }
   | { code: "unknown_player" }
   | { code: "future_date" }
+  | { code: "not_in_group" }
   | { code: "invalid_score"; result: MatchResult };
 
 export function autoApproveHours(): number {
@@ -247,18 +250,22 @@ export async function createMatch(
   // Allow one day of slack for time zones.
   if (input.playedOn > addDays(todayIn(), 1)) return { ok: false, error: { code: "future_date" } };
 
-  const checked = await checkResult(me, input);
+  const groupId = input.groupId ?? null;
+  // Guests who are members of the group may be picked by any member.
+  const checked = await checkResult(me, input, groupId ? [...(await memberIds(groupId))] : []);
   if (!checked.ok) return checked;
   const { teams, sets, result } = checked.value;
   const deadline = deadlineFrom(new Date(), autoApproveHours());
 
   const id = await getDb().transaction(async (tx) => {
+    if (groupId && (await admitToGroup(tx, groupId, me, [...teams.team1, ...teams.team2]))) return null;
     const [m] = await tx
       .insert(match)
       .values({
         playedOn: input.playedOn,
         playedAt: input.playedAt ?? null,
         location: input.location || null,
+        groupId,
         format: input.format,
         endedEarly: input.endedEarly,
         createdByPlayerId: me.id,
@@ -281,6 +288,7 @@ export async function createMatch(
     await tx.update(match).set({ currentRevisionId: rev.id }).where(eq(match.id, m.id));
     return m.id;
   });
+  if (!id) return { ok: false, error: { code: "not_in_group" } };
   return { ok: true, id };
 }
 
