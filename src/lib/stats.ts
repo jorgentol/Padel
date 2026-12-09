@@ -96,9 +96,9 @@ export async function playersById(ids: string[]): Promise<Map<string, RankedPlay
   return new Map(rows.map((p) => [p.id, p]));
 }
 
-/** Who may appear in the global ranking: registered, not deleted, not hidden. */
+/** Who may appear in the global ranking: registered players and guests, not deleted, not hidden. */
 const globallyListable = (p: RankedPlayer | undefined): p is RankedPlayer =>
-  !!p && p.userId !== null && p.deletedAt === null && !p.hideFromRankings;
+  !!p && p.deletedAt === null && !p.hideFromRankings;
 
 export interface Rankings {
   players: Ranked<RankedPlayer>[];
@@ -111,7 +111,7 @@ export async function rankings(sort: SortKey, period: Period, groupId?: string |
   const dtotals = duoTotals(results);
   const people = await playersById([...ptotals.keys()]);
   // A group leaderboard shows its members, guests included; the global one
-  // only registered players who did not hide themselves.
+  // everyone (guests included) who did not hide themselves.
   const members = groupId ? await memberIds(groupId) : null;
   const listable = (p: RankedPlayer | undefined): p is RankedPlayer =>
     members ? !!p && p.deletedAt === null && members.has(p.id) : globallyListable(p);

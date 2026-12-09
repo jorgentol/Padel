@@ -321,7 +321,8 @@
     "mmrHistory": "MMR-verloop",
     "mmrChange": "MMR-wijziging",
     "mmrHint": "Iedereen begint op 1000. Je eerste 10 wedstrijden tellen dubbel.",
-    "periodLabel": "Periode"
+    "periodLabel": "Periode",
+    "guestTag": "gast"
   },
   "groups": {
     "myGroups": "Groepen",

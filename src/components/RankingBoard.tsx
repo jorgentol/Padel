@@ -89,7 +89,7 @@ export async function RankingBoard({
                   : profileLink(row.item)
                     ? `/players/${row.item.handle}`
                     : null;
-                const label = people.map((p) => p.displayName).join(" & ");
+                const label = people.map((p) => (p.userId === null ? `${p.displayName} (${t("guestTag")})` : p.displayName)).join(" & ");
                 const d = gameDiff(row.totals);
                 return (
                   <tr key={people.map((p) => p.id).join("|")} className={`${row.position === 1 ? "top" : ""}${isMe ? " me" : ""}`}>
