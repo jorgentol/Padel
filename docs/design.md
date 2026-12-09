@@ -157,6 +157,7 @@ Match formats:
 - `best_of_3` (default): first to 2 sets; a third set is played only at 1-1.
 - `best_of_3_super_tb`: as above, but the deciding set is a super tiebreak to 10 points, win by 2 (stored as points, counts as one set and, for game totals, as 1-0 games for the winner).
 - `one_set`, `best_of_5`: same set rules.
+- `free`: any number of sets (1 to 9) with any game score, so long sets like 12-10 are fine. Each set needs a winner (more games); tiebreak points are optional for a set of 7+ games won by one game. The team with the most sets wins, then the team with the most games, else a draw. With "ended early" the last set may be level. Added on 2026-12-09 at Jorgen's request (casual matches without fixed sets).
 - No sets may be entered after the match is decided.
 
 Unfinished matches: casual matches often stop when court time runs out. Allow an "ended early (time)" checkbox; then the last set may be incomplete (any game score) and the match winner is the team with more sets, then more games; equal is a draw. Unfinished matches count for game and set totals and as a draw or win in match totals. Show them with a small "time" badge.

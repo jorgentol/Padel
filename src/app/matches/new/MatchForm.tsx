@@ -40,6 +40,13 @@ const toSetState = (s: SetScore): SetState => ({
   tb2: s.tiebreak ? String(s.tiebreak.team2) : "",
 });
 
+/** Show tiebreak point fields: a 7-6 set, or in the free format any set of 7+ games won by one game. */
+function hasTiebreak(format: MatchFormat, s: { team1: number; team2: number }): boolean {
+  const hi = Math.max(s.team1, s.team2);
+  const lo = Math.min(s.team1, s.team2);
+  return format === "free" ? hi >= 7 && hi - lo === 1 : hi === 7 && lo === 6;
+}
+
 function isSuperSet(format: MatchFormat, index: number): boolean {
   return format === "best_of_3_super_tb" && index === 2;
 }
@@ -83,8 +90,7 @@ export function MatchForm({
   };
 
   const scores: SetScore[] = sets.map((s, i) => {
-    const is76 = Math.max(s.team1, s.team2) === 7 && Math.min(s.team1, s.team2) === 6;
-    const tb = is76 && s.tb1 !== "" && s.tb2 !== "" ? { team1: Number(s.tb1), team2: Number(s.tb2) } : null;
+    const tb = hasTiebreak(format, s) && s.tb1 !== "" && s.tb2 !== "" ? { team1: Number(s.tb1), team2: Number(s.tb2) } : null;
     return { team1: s.team1, team2: s.team2, tiebreak: tb, superTiebreak: isSuperSet(format, i) };
   });
   const result = useMemo(() => evaluateMatch(format, scores, { endedEarly }), [format, scores, endedEarly]);
@@ -99,7 +105,7 @@ export function MatchForm({
   }
 
   function bump(index: number, team: "team1" | "team2", delta: number) {
-    const limit = isSuperSet(format, index) ? 99 : 7;
+    const limit = isSuperSet(format, index) || format === "free" ? 99 : 7;
     setSets((prev) =>
       prev.map((s, i) => (i === index ? { ...s, [team]: Math.min(limit, Math.max(0, s[team] + delta)) } : s)),
     );
@@ -192,6 +198,7 @@ export function MatchForm({
               ))}
             </select>
           </label>
+          {format === "free" ? <p className="hint">{t("freeHint")}</p> : null}
           <label className="field">
             <span>{tc("note")}</span>
             <input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
@@ -237,6 +244,7 @@ export function MatchForm({
             ))}
           </select>
         </label>
+        {format === "free" ? <p className="hint">{t("freeHint")}</p> : null}
       </div>
 
       <div className="section">{t("teams")}</div>
@@ -281,7 +289,7 @@ export function MatchForm({
       <div className="stack">
         {sets.map((s, i) => {
           const superTb = isSuperSet(format, i);
-          const is76 = Math.max(s.team1, s.team2) === 7 && Math.min(s.team1, s.team2) === 6;
+          const showTiebreak = hasTiebreak(format, s);
           return (
             <div key={i} className={`card ${styles.set}`}>
               <div className={styles.setHead}>
@@ -318,7 +326,7 @@ export function MatchForm({
                   </div>
                 );
               })}
-              {is76 && !superTb ? (
+              {showTiebreak && !superTb ? (
                 <div className="egrid">
                   <label>
                     {t("tiebreakPoints")} · {teamName(1)}

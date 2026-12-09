@@ -96,7 +96,8 @@
       "best_of_3": "Best of 3 sets",
       "best_of_3_super_tb": "Best of 3, beslissende set super-tiebreak",
       "one_set": "Eén set",
-      "best_of_5": "Best of 5 sets"
+      "best_of_5": "Best of 5 sets",
+      "free": "Vrij: willekeurig aantal sets"
     },
     "teams": "Teams",
     "teamA": "Team A",
@@ -131,7 +132,7 @@
     "errors": {
       "no_sets": "Voer minstens één set in.",
       "not_a_number": "Set {set}: ongeldig getal.",
-      "invalid_set_score": "Set {set}: dit is geen geldige setstand (6-0 t/m 6-4, 7-5 of 7-6).",
+      "invalid_set_score": "Set {set}: dit is geen geldige setstand (6-0 t/m 6-4, 7-5 of 7-6). Een lange set gespeeld, zoals 12-10? Kies het format \"Vrij\".",
       "empty_set": "Set {set}: 0-0 is geen set.",
       "invalid_tiebreak": "Set {set}: tiebreak tot 7 met 2 punten verschil, gewonnen door de winnaar van de set.",
       "tiebreak_not_allowed": "Set {set}: tiebreakpunten horen alleen bij 7-6.",
@@ -150,7 +151,8 @@
       "invalid_input": "Er klopt iets niet in het formulier.",
       "invalid_score": "De uitslag is niet geldig.",
       "generic": "Opslaan is niet gelukt. Probeer het opnieuw.",
-      "not_in_group": "Iedereen in een groepswedstrijd moet lid zijn van de groep (gasten worden automatisch toegevoegd)."
+      "not_in_group": "Iedereen in een groepswedstrijd moet lid zijn van de groep (gasten worden automatisch toegevoegd).",
+      "tied_set": "Set {set}: een set heeft een winnaar nodig. Alleen de laatste set mag gelijk zijn, met \"Eerder gestopt\" aangevinkt."
     },
     "listTitle": "Wedstrijden",
     "filterAll": "Alle",
@@ -182,7 +184,8 @@
     "noGroupShort": "geen",
     "changeGroup": "Groep wijzigen",
     "saveGroup": "Groep opslaan",
-    "changeGroupHint": "Dit verandert alleen in welke groepsranglijst deze wedstrijd meetelt. De uitslag, de stemmen en de MMR blijven hetzelfde. Iedereen met een account in de wedstrijd moet in de groep zitten; gasten worden toegevoegd."
+    "changeGroupHint": "Dit verandert alleen in welke groepsranglijst deze wedstrijd meetelt. De uitslag, de stemmen en de MMR blijven hetzelfde. Iedereen met een account in de wedstrijd moet in de groep zitten; gasten worden toegevoegd.",
+    "freeHint": "Speel zoveel sets als je wilt, met elke gamestand (12-10 mag). Het team met de meeste sets wint, daarna het team met de meeste games."
   },
   "confirm": {
     "title": "Bevestiging",
