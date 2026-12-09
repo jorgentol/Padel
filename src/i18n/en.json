@@ -177,7 +177,11 @@
     "myGuests": "My guests",
     "group": "Group",
     "noGroup": "No group (only the global ranking)",
-    "groupMembers": "Group members"
+    "groupMembers": "Group members",
+    "noGroupShort": "none",
+    "changeGroup": "Change group",
+    "saveGroup": "Save group",
+    "changeGroupHint": "Only changes which group leaderboard this match counts in. The result, votes and MMR stay the same. Everyone with an account in the match must be in the group; guests are added to it."
   },
   "confirm": {
     "title": "Confirmation",
@@ -217,7 +221,8 @@
       "already_void": "This match is already void.",
       "confirmed": "Only an admin can void a confirmed match.",
       "not_found": "Match not found.",
-      "generic": "That did not work. Please try again."
+      "generic": "That did not work. Please try again.",
+      "not_in_group": "Everyone with an account in this match must be a member of that group (guests are added automatically)."
     }
   },
   "guests": {

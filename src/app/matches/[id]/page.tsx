@@ -3,9 +3,12 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/BottomNav";
 import { SiteHeader } from "@/components/SiteHeader";
 import { canProposeEdit, canVoid, canVote } from "@/domain/confirmation";
+import { canChangeMatchGroup } from "@/domain/groups";
 import { getFreshMatchView, loadConfirmation } from "@/lib/confirmation";
+import { groupById, myGroups } from "@/lib/groups";
 import { getPickablePlayers, listRevisions } from "@/lib/matches";
 import { matchRatingChanges } from "@/lib/mmr";
+import { MatchGroupPicker } from "./MatchGroupPicker";
 import { VotePanel } from "./VotePanel";
 import { requireUser } from "@/lib/session";
 
@@ -17,7 +20,7 @@ export default async function MatchPage({ params }: PageProps<"/matches/[id]">) 
 
   const { match, revision, teams, sets, result } = view;
   const now = new Date();
-  const [t, tc, tp, ts, format, revisions, confirmation, deltas] = await Promise.all([
+  const [t, tc, tp, ts, format, revisions, confirmation, deltas, groups, group] = await Promise.all([
     getTranslations("match"),
     getTranslations("confirm"),
     getTranslations("player"),
@@ -26,6 +29,8 @@ export default async function MatchPage({ params }: PageProps<"/matches/[id]">) 
     listRevisions(id),
     loadConfirmation(view),
     match.status === "confirmed" ? matchRatingChanges(id) : Promise.resolve(new Map<string, number>()),
+    myGroups(me.player),
+    match.groupId ? groupById(match.groupId) : Promise.resolve(null),
   ]);
   const { state, tally, votes, voterIds } = confirmation;
   const voteBy = new Map(votes.map((v) => [v.playerId, v]));
@@ -46,6 +51,9 @@ export default async function MatchPage({ params }: PageProps<"/matches/[id]">) 
     [...teams[0], ...teams[1], ...(await getPickablePlayers(me.player, proposerIds))].map((p) => [p.id, p]),
   );
   const deadlinePassed = revision.deadlineAt <= now;
+  const inGroup = group ? groups.some((g) => g.id === group.id) : false;
+  const canChangeGroup = canChangeMatchGroup(match.status, voterIds, me.player.id) === null && (groups.length > 0 || !!group);
+  const groupChoices = group && !inGroup ? [...groups, group] : groups;
 
   return (
     <main className="wrap">
@@ -117,6 +125,10 @@ export default async function MatchPage({ params }: PageProps<"/matches/[id]">) 
           </p>
         ) : null}
         <p className="hint">{rules}</p>
+        <p className="hint">
+          {t("group")}: {group ? inGroup ? <a href={`/groups/${group.slug}`}>{group.name}</a> : group.name : t("noGroupShort")}
+        </p>
+        {canChangeGroup ? <MatchGroupPicker matchId={match.id} groupId={match.groupId} groups={groupChoices} /> : null}
         {revision.note ? <p>“{revision.note}”</p> : null}
       </div>
 

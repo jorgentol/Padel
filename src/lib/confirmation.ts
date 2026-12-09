@@ -1,4 +1,5 @@
 import "server-only";
+import { canChangeMatchGroup } from "@/domain/groups";
 import { admitToGroup, memberIds } from "@/lib/groups";
 import { recomputeRatingsSafely } from "@/lib/mmr";
 import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
@@ -258,6 +259,33 @@ export async function proposeRevision(me: Player, view: MatchView, raw: unknown)
   const status = (await refreshStatus(view.match.id)) ?? "pending";
   if (view.match.status === "confirmed" && status !== "confirmed") await recomputeRatingsSafely();
   return { ok: true, status };
+}
+
+export const matchGroupSchema = z.object({ groupId: z.uuid().nullable() });
+
+/**
+ * Move a match into a group, to another group, or out of its group
+ * (docs/design.md section 9). The result, votes and ratings stay as they are;
+ * only group leaderboards change. The new group's membership rule applies:
+ * `me` and every registered player must be members, guests are added.
+ */
+export async function setMatchGroup(me: Player, view: MatchView, raw: unknown): Promise<Result> {
+  const parsed = matchGroupSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: { code: "invalid_input" } };
+  const { groupId } = parsed.data;
+  const { voterIds } = await loadConfirmation(view);
+  const denied = canChangeMatchGroup(view.match.status, voterIds, me.id);
+  if (denied) return { ok: false, error: { code: denied } };
+  if (groupId === view.match.groupId) return { ok: true, status: view.match.status };
+
+  const players = [...view.revision.players.team1, ...view.revision.players.team2];
+  const admitted = await getDb().transaction(async (tx) => {
+    if (groupId && (await admitToGroup(tx, groupId, me, players))) return false;
+    await tx.update(match).set({ groupId }).where(eq(match.id, view.match.id));
+    return true;
+  });
+  if (!admitted) return { ok: false, error: { code: "not_in_group" } };
+  return { ok: true, status: view.match.status };
 }
 
 export async function voidMatch(me: Player, view: MatchView, isAdmin: boolean): Promise<Result> {

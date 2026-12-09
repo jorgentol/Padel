@@ -1,6 +1,7 @@
 // Groups (docs/design.md section 9): roles, invites and group matches.
 // Pure functions, no I/O.
 
+import type { MatchStatus } from "@/domain/confirmation";
 import { handleCandidates } from "@/domain/handle";
 
 export type GroupRole = "owner" | "admin" | "member";
@@ -79,4 +80,21 @@ export function groupMatchCheck(
     notMembers: outside.filter((p) => !p.isGuest).map((p) => p.id),
     guestsToAdd: outside.filter((p) => p.isGuest).map((p) => p.id),
   };
+}
+
+export type MatchGroupDenied = "match_void" | "not_a_participant";
+
+/**
+ * May `playerId` move an existing match into a group, to another group, or
+ * out of its group? Any registered participant may, unless the match is void.
+ * The new group's membership rule (groupMatchCheck) applies on top.
+ */
+export function canChangeMatchGroup(
+  status: MatchStatus,
+  participantIds: readonly string[],
+  playerId: string,
+): MatchGroupDenied | null {
+  if (status === "void") return "match_void";
+  if (!participantIds.includes(playerId)) return "not_a_participant";
+  return null;
 }

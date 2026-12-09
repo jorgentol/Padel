@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canChangeMatchGroup,
   canManage,
   canRemove,
   canSetRole,
@@ -78,5 +79,15 @@ describe("group matches", () => {
         { id: "g", isGuest: true },
       ]),
     ).toEqual({ notMembers: ["c"], guestsToAdd: ["g"] });
+  });
+});
+
+describe("changing a match's group", () => {
+  it("any registered participant may, unless the match is void", () => {
+    expect(canChangeMatchGroup("confirmed", ["a", "b"], "a")).toBeNull();
+    expect(canChangeMatchGroup("pending", ["a", "b"], "b")).toBeNull();
+    expect(canChangeMatchGroup("disputed", ["a"], "a")).toBeNull();
+    expect(canChangeMatchGroup("pending", ["a", "b"], "x")).toBe("not_a_participant");
+    expect(canChangeMatchGroup("void", ["a"], "a")).toBe("match_void");
   });
 });

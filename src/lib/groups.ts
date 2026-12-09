@@ -122,6 +122,11 @@ export async function roleIn(groupId: string, playerId: string, db: Db | Tx = ge
   return row?.role ?? null;
 }
 
+export async function groupById(id: string): Promise<Pick<Group, "id" | "name" | "slug"> | null> {
+  const [g] = await getDb().select({ id: grp.id, name: grp.name, slug: grp.slug }).from(grp).where(eq(grp.id, id)).limit(1);
+  return g ?? null;
+}
+
 // ---------------------------------------------------------------------------
 // Invites
 // ---------------------------------------------------------------------------

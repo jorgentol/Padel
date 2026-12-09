@@ -177,7 +177,11 @@
     "myGuests": "Mijn gasten",
     "group": "Groep",
     "noGroup": "Geen groep (alleen de algemene ranglijst)",
-    "groupMembers": "Groepsleden"
+    "groupMembers": "Groepsleden",
+    "noGroupShort": "geen",
+    "changeGroup": "Groep wijzigen",
+    "saveGroup": "Groep opslaan",
+    "changeGroupHint": "Dit verandert alleen in welke groepsranglijst deze wedstrijd meetelt. De uitslag, de stemmen en de MMR blijven hetzelfde. Iedereen met een account in de wedstrijd moet in de groep zitten; gasten worden toegevoegd."
   },
   "confirm": {
     "title": "Bevestiging",
@@ -217,7 +221,8 @@
       "already_void": "Deze wedstrijd is al ongeldig.",
       "confirmed": "Een bevestigde wedstrijd kan alleen een beheerder ongeldig maken.",
       "not_found": "Wedstrijd niet gevonden.",
-      "generic": "Dat lukte niet. Probeer het opnieuw."
+      "generic": "Dat lukte niet. Probeer het opnieuw.",
+      "not_in_group": "Iedereen met een account in deze wedstrijd moet lid zijn van die groep (gasten worden automatisch toegevoegd)."
     }
   },
   "guests": {
