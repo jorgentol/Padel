@@ -17,6 +17,16 @@ jobs:
   check:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: padel
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: padel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U padel" --health-interval 2s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -28,6 +38,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test:coverage
+      - run: pnpm test:integration
+        env:
+          TEST_DATABASE_URL: postgres://padel:ci@localhost:5432/postgres
       - run: pnpm build
 
   image:
@@ -77,6 +90,7 @@ jobs:
           curl -fsS http://localhost:3000/login | grep -q "Google"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/me)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/settings)" = 307
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/rankings)" = 307
           curl -fsS http://localhost:3000/api/auth/ok
 
       - name: Log in to GHCR

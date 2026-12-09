@@ -36,7 +36,8 @@
     "addMatch": "Add match",
     "matches": "Matches",
     "profile": "Profile",
-    "toConfirm": "{count, plural, one {# match to confirm} other {# matches to confirm}}"
+    "toConfirm": "{count, plural, one {# match to confirm} other {# matches to confirm}}",
+    "rankings": "Rankings"
   },
   "login": {
     "title": "Sign in",
@@ -245,5 +246,64 @@
       "not_allowed": "You are not allowed to do that.",
       "generic": "That did not work. Please try again."
     }
+  },
+  "stats": {
+    "rankingsTitle": "Rankings",
+    "players": "Players",
+    "duos": "Duos",
+    "sortBy": "Sort by",
+    "sort": {
+      "games": "Games won",
+      "wins": "Matches won",
+      "winpct": "Win %",
+      "diff": "Game difference"
+    },
+    "period": {
+      "all": "All time",
+      "year": "This year",
+      "30d": "30 days"
+    },
+    "colPlayer": "Player",
+    "colDuo": "Duo",
+    "colMatches": "M",
+    "colWins": "Won",
+    "colGames": "Games",
+    "colDiff": "+/-",
+    "colPct": "%",
+    "winpctMin": "Win % counts from {min} matches.",
+    "empty": "No confirmed matches in this period yet.",
+    "matches": "Matches",
+    "record": "W-L-D",
+    "winPct": "Win %",
+    "gamesWon": "Games won",
+    "gameDiff": "Game difference",
+    "sets": "Sets",
+    "form": "Form",
+    "streak": "Streak",
+    "streakValue": "{length}× {outcome}",
+    "outcome": {
+      "win": "win",
+      "loss": "loss",
+      "draw": "draw"
+    },
+    "outcomeShort": {
+      "win": "W",
+      "loss": "L",
+      "draw": "D"
+    },
+    "bestPartner": "Best partner",
+    "toughest": "Toughest opponents",
+    "partners": "Partners",
+    "opponents": "Opponents",
+    "history": "Matches",
+    "noStats": "No confirmed matches yet.",
+    "with": "with {name}",
+    "vs": "vs",
+    "lastPlayed": "Last played {date}",
+    "duoTitle": "Duo",
+    "sharedMatches": "Played together",
+    "settings": "Settings",
+    "guestNote": "Guest, added by you",
+    "hidden": "Hidden from the global ranking"
   }
 }

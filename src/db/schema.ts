@@ -195,6 +195,13 @@ export const matchRevision = pgTable(
     note: text("note"),
     endedEarly: boolean("ended_early").notNull().default(false),
     players: jsonb("players").$type<RevisionTeams>().notNull(),
+    // Result computed from the sets when the revision is written (src/domain/scoring.ts),
+    // so SQL (team_result view) can use it. winner null = draw. Null sets = not computed yet.
+    winner: smallint("winner"),
+    team1Sets: smallint("team1_sets"),
+    team2Sets: smallint("team2_sets"),
+    team1Games: smallint("team1_games"),
+    team2Games: smallint("team2_games"),
     supersededAt: timestamp("superseded_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
