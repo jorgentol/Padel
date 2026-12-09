@@ -199,7 +199,8 @@ For each confirmed match, each team scores: match result (W/L/draw), sets won/lo
   - Period filter: all time, this year, last 30 days.
   - Win % ranking requires a minimum number of matches (default 5) to appear.
   - Ties share a position, as in the old app.
-- Implement as SQL views (`team_result`, `duo_stats`, `player_stats`) queried with filters; the scale (hundreds to thousands of matches) does not need caching. Keep the domain function for unit tests and make an integration test that compares it against the views.
+- Implementation (M4): each revision stores its evaluated result (`winner`, `team1_sets`/`team2_sets`, `team1_games`/`team2_games`). One SQL view, `team_result`, gives one row per team per confirmed match (current revision only). `src/lib/stats.ts` loads those rows with the period/group/player filter and aggregates them with the pure functions in `src/domain/stats.ts` (duo totals, player totals as the sum of duos, ranking, partners, opponents, form, streak). The scale (hundreds to thousands of matches) needs no caching or extra views. An integration test (`pnpm test:integration`, Postgres in CI) checks the view against the domain.
+- Who appears: the global ranking lists only registered, non-deleted players who did not hide themselves, and duos of two such players. Profiles: deleted players are not shown; a guest's page is visible only to the player who added it; a linked guest redirects to the account's profile.
 - MMR is a separate rating next to these stats, see section 8a.
 
 ## 8a. MMR rating (added 2026-12-09, decided with Jorgen)
@@ -239,7 +240,7 @@ Rules:
 
 ## 10. Pages and UX
 
-Mobile first, same look as the original: teal theme colour `#1f6f63`, Barlow Condensed headings, card rows with rank number, leader highlight, light/dark following the device. Bottom navigation on mobile: Home, Add match, Rankings, Profile; a badge on Home for pending confirmations.
+Mobile first, same look as the original: teal theme colour `#1f6f63`, Barlow Condensed headings, card rows with rank number, leader highlight, light/dark following the device. Bottom navigation on mobile: Home, Add match, Matches, Rankings, Profile (your own player page); a badge on Home for pending confirmations.
 
 | Route | Purpose |
 |---|---|

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { matchesToConfirm } from "@/lib/confirmation";
 import { getCurrentUser } from "@/lib/session";
 
-type Tab = "home" | "add" | "matches" | "profile";
+type Tab = "home" | "add" | "matches" | "rankings" | "profile";
 
 /** Mobile-first bottom navigation (design section 10). */
 export async function BottomNav({ active }: { active?: Tab }) {
@@ -13,7 +13,8 @@ export async function BottomNav({ active }: { active?: Tab }) {
     { tab: "home", href: "/", label: t("home"), icon: "⌂" },
     { tab: "add", href: "/matches/new", label: t("addMatch"), icon: "+" },
     { tab: "matches", href: "/matches", label: t("matches"), icon: "≡" },
-    { tab: "profile", href: "/settings", label: t("profile"), icon: "☺" },
+    { tab: "rankings", href: "/rankings", label: t("rankings"), icon: "▲" },
+    { tab: "profile", href: me ? `/players/${me.player.handle}` : "/settings", label: t("profile"), icon: "☺" },
   ];
   return (
     <nav className="bottomnav" aria-label={t("home")}>

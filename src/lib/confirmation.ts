@@ -21,6 +21,7 @@ import {
   getMatchView,
   listMatchesForPlayer,
   playerRows,
+  resultColumns,
   resultInputSchema,
   setRows,
   type CreateMatchError,
@@ -205,7 +206,7 @@ export async function proposeRevision(me: Player, view: MatchView, raw: unknown)
   const current = [...view.revision.players.team1, ...view.revision.players.team2];
   const checked = await checkResult(me, parsed.data, current);
   if (!checked.ok) return checked;
-  const { teams, sets } = checked.value;
+  const { teams, sets, result } = checked.value;
   const now = new Date();
 
   await getDb().transaction(async (tx) => {
@@ -227,6 +228,7 @@ export async function proposeRevision(me: Player, view: MatchView, raw: unknown)
         note: parsed.data.note || null,
         endedEarly: parsed.data.endedEarly,
         players: teams,
+        ...resultColumns(result),
       })
       .returning({ id: matchRevision.id });
     await tx.insert(matchSet).values(setRows(rev.id, sets));

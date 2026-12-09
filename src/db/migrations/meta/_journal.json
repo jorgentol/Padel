@@ -36,6 +36,20 @@
       "when": 1796841393576,
       "tag": "0004_guest_linking",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796841724336,
+      "tag": "0005_revision_result",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796841725085,
+      "tag": "0006_team_result_view",
+      "breakpoints": true
     }
   ]
 }

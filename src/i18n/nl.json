@@ -36,7 +36,8 @@
     "addMatch": "Invoeren",
     "matches": "Wedstrijden",
     "profile": "Profiel",
-    "toConfirm": "{count, plural, one {# wedstrijd te bevestigen} other {# wedstrijden te bevestigen}}"
+    "toConfirm": "{count, plural, one {# wedstrijd te bevestigen} other {# wedstrijden te bevestigen}}",
+    "rankings": "Ranglijst"
   },
   "login": {
     "title": "Inloggen",
@@ -245,5 +246,64 @@
       "not_allowed": "Dat mag je niet doen.",
       "generic": "Dat lukte niet. Probeer het opnieuw."
     }
+  },
+  "stats": {
+    "rankingsTitle": "Ranglijst",
+    "players": "Spelers",
+    "duos": "Duo's",
+    "sortBy": "Sorteer op",
+    "sort": {
+      "games": "Gewonnen games",
+      "wins": "Gewonnen wedstrijden",
+      "winpct": "Winst %",
+      "diff": "Gamesaldo"
+    },
+    "period": {
+      "all": "Altijd",
+      "year": "Dit jaar",
+      "30d": "30 dagen"
+    },
+    "colPlayer": "Speler",
+    "colDuo": "Duo",
+    "colMatches": "Wed",
+    "colWins": "Gew",
+    "colGames": "Games",
+    "colDiff": "+/-",
+    "colPct": "%",
+    "winpctMin": "Winst % telt pas vanaf {min} wedstrijden.",
+    "empty": "Nog geen bevestigde wedstrijden in deze periode.",
+    "matches": "Wedstrijden",
+    "record": "W-V-G",
+    "winPct": "Winst %",
+    "gamesWon": "Games gewonnen",
+    "gameDiff": "Gamesaldo",
+    "sets": "Sets",
+    "form": "Vorm",
+    "streak": "Reeks",
+    "streakValue": "{length}× {outcome}",
+    "outcome": {
+      "win": "winst",
+      "loss": "verlies",
+      "draw": "gelijk"
+    },
+    "outcomeShort": {
+      "win": "W",
+      "loss": "V",
+      "draw": "G"
+    },
+    "bestPartner": "Beste partner",
+    "toughest": "Lastigste tegenstanders",
+    "partners": "Partners",
+    "opponents": "Tegenstanders",
+    "history": "Wedstrijden",
+    "noStats": "Nog geen bevestigde wedstrijden.",
+    "with": "met {name}",
+    "vs": "tegen",
+    "lastPlayed": "Laatst gespeeld {date}",
+    "duoTitle": "Duo",
+    "sharedMatches": "Samen gespeeld",
+    "settings": "Instellingen",
+    "guestNote": "Gast, toegevoegd door jou",
+    "hidden": "Verborgen uit de algemene ranglijst"
   }
 }

@@ -160,6 +160,18 @@ export type ResultInput = z.infer<typeof resultInputSchema>;
 export interface CheckedResult {
   teams: RevisionTeams;
   sets: SetScore[];
+  result: MatchResult;
+}
+
+/** Columns that store a revision's computed result (see match_revision in the schema). */
+export function resultColumns(result: MatchResult) {
+  return {
+    winner: result.winner,
+    team1Sets: result.setsWon[0],
+    team2Sets: result.setsWon[1],
+    team1Games: result.gamesWon[0],
+    team2Games: result.gamesWon[1],
+  };
 }
 
 /**
@@ -204,7 +216,7 @@ export async function checkResult(
   );
   if (usable.length !== 4) return { ok: false, error: { code: "unknown_player" } };
 
-  return { ok: true, value: { teams: { team1: input.teams[0], team2: input.teams[1] }, sets } };
+  return { ok: true, value: { teams: { team1: input.teams[0], team2: input.teams[1] }, sets, result } };
 }
 
 export function setRows(revisionId: string, sets: SetScore[]) {
@@ -237,7 +249,7 @@ export async function createMatch(
 
   const checked = await checkResult(me, input);
   if (!checked.ok) return checked;
-  const { teams, sets } = checked.value;
+  const { teams, sets, result } = checked.value;
   const deadline = deadlineFrom(new Date(), autoApproveHours());
 
   const id = await getDb().transaction(async (tx) => {
@@ -261,6 +273,7 @@ export async function createMatch(
         deadlineAt: deadline,
         endedEarly: input.endedEarly,
         players: teams,
+        ...resultColumns(result),
       })
       .returning({ id: matchRevision.id });
     await tx.insert(matchSet).values(setRows(rev.id, sets));
