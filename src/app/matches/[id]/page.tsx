@@ -2,28 +2,46 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/BottomNav";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getMatchView, getPickablePlayers, listRevisions } from "@/lib/matches";
+import { canProposeEdit, canVoid, canVote } from "@/domain/confirmation";
+import { getFreshMatchView, loadConfirmation } from "@/lib/confirmation";
+import { getPickablePlayers, listRevisions } from "@/lib/matches";
+import { VotePanel } from "./VotePanel";
 import { requireUser } from "@/lib/session";
 
 export default async function MatchPage({ params }: PageProps<"/matches/[id]">) {
   const me = await requireUser();
   const { id } = await params;
-  const view = await getMatchView(id);
+  const view = await getFreshMatchView(id);
   if (!view) notFound();
 
-  const [t, tp, format, revisions] = await Promise.all([
+  const { match, revision, teams, sets, result } = view;
+  const now = new Date();
+  const [t, tc, tp, format, revisions, confirmation] = await Promise.all([
     getTranslations("match"),
+    getTranslations("confirm"),
     getTranslations("player"),
     getFormatter(),
     listRevisions(id),
+    loadConfirmation(view),
   ]);
-  const { match, revision, teams, sets, result } = view;
+  const { state, tally, votes, voterIds } = confirmation;
+  const voteBy = new Map(votes.map((v) => [v.playerId, v]));
+  const myVote = voteBy.get(me.player.id)?.vote ?? null;
+  const rules =
+    match.status === "pending"
+      ? tally.objections > 0
+        ? tc("rulesObjected")
+        : tc("rulesPending")
+      : match.status === "disputed"
+        ? tc("rulesDisputed")
+        : match.status === "confirmed"
+          ? tc("rulesConfirmed", { date: format.dateTime(match.confirmedAt ?? now, { dateStyle: "medium", timeStyle: "short" }) })
+          : tc("rulesVoid");
   const name = (p: { displayName: string; deletedAt: Date | null }) => (p.deletedAt ? tp("deleted") : p.displayName);
   const proposerIds = [...new Set(revisions.map((r) => r.proposedByPlayerId))];
   const proposers = new Map(
     [...teams[0], ...teams[1], ...(await getPickablePlayers(me.player, proposerIds))].map((p) => [p.id, p]),
   );
-  const now = new Date();
   const deadlinePassed = revision.deadlineAt <= now;
 
   return (
@@ -95,7 +113,47 @@ export default async function MatchPage({ params }: PageProps<"/matches/[id]">) 
               : t("deadline", { time: format.relativeTime(revision.deadlineAt, now).replace(/^(in|over) /, "") })}
           </p>
         ) : null}
+        <p className="hint">{rules}</p>
+        {revision.note ? <p>“{revision.note}”</p> : null}
       </div>
+
+      <div className="section">
+        {tc("title")} · {tc("votes", { approvals: tally.approvals, majority: tally.majority })}
+      </div>
+      <ul className="card votes">
+        {[...teams[0], ...teams[1]].map((p) => {
+          const v = voteBy.get(p.id);
+          const isVoter = voterIds.includes(p.id);
+          const label = !isVoter
+            ? tc("guestNoVote")
+            : p.id === state.proposerId
+              ? tc("proposer")
+              : v
+                ? v.vote === "approve"
+                  ? tc("approved")
+                  : tc("objected")
+                : tc("waiting");
+          const mark = !isVoter ? "·" : p.id === state.proposerId || v?.vote === "approve" ? "✓" : v ? "✗" : "…";
+          return (
+            <li key={p.id} className={`vote vote-${!isVoter ? "guest" : p.id === state.proposerId ? "approve" : (v?.vote ?? "waiting")}`}>
+              <span className="mark" aria-hidden="true">
+                {mark}
+              </span>
+              <span>
+                <b>{name(p)}</b> <small>{label}</small>
+                {v?.comment ? <small className="comment">“{v.comment}”</small> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <VotePanel
+        matchId={match.id}
+        canVote={canVote(state, me.player.id) === null}
+        myVote={myVote}
+        canEdit={canProposeEdit(match.status, voterIds, me.player.id) === null}
+        canVoid={canVoid(match.status, { isCreator: match.createdByPlayerId === me.player.id, isAdmin: me.isAdmin }) === null}
+      />
 
       <div className="section">{t("revisions")}</div>
       <ol className="card revisions">

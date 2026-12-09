@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { proposeEditAction } from "@/app/actions/confirmation";
 import { createGuestAction, createMatchAction, searchPlayersAction } from "@/app/actions/matches";
 import { evaluateMatch, MATCH_FORMATS, maxSets, setsToWin, type MatchFormat, type ScoreError, type SetScore } from "@/domain/scoring";
 import type { PlayerSummary } from "@/lib/matches";
@@ -15,6 +16,8 @@ interface Props {
   initialFormat: MatchFormat;
   initialSlots: (PlayerSummary | null)[];
   recent: PlayerSummary[];
+  /** Propose-an-edit mode for an existing match (M3). */
+  edit?: { matchId: string; sets: SetScore[]; endedEarly: boolean };
 }
 
 interface SetState {
@@ -25,13 +28,20 @@ interface SetState {
 }
 
 const emptySet = (): SetState => ({ team1: 0, team2: 0, tb1: "", tb2: "" });
+const toSetState = (s: SetScore): SetState => ({
+  team1: s.team1,
+  team2: s.team2,
+  tb1: s.tiebreak ? String(s.tiebreak.team1) : "",
+  tb2: s.tiebreak ? String(s.tiebreak.team2) : "",
+});
 
 function isSuperSet(format: MatchFormat, index: number): boolean {
   return format === "best_of_3_super_tb" && index === 2;
 }
 
-export function MatchForm({ meId, today, initialDate, initialFormat, initialSlots, recent }: Props) {
+export function MatchForm({ meId, today, initialDate, initialFormat, initialSlots, recent, edit }: Props) {
   const t = useTranslations("match");
+  const tc = useTranslations("confirm");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -39,9 +49,12 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
   const [playedAt, setPlayedAt] = useState("");
   const [location, setLocation] = useState("");
   const [format, setFormat] = useState<MatchFormat>(initialFormat);
-  const [endedEarly, setEndedEarly] = useState(false);
+  const [endedEarly, setEndedEarly] = useState(edit?.endedEarly ?? false);
+  const [note, setNote] = useState("");
   const [slots, setSlots] = useState<(PlayerSummary | null)[]>(initialSlots);
-  const [sets, setSets] = useState<SetState[]>(() => Array.from({ length: setsToWin(initialFormat) }, emptySet));
+  const [sets, setSets] = useState<SetState[]>(() =>
+    edit ? edit.sets.map(toSetState) : Array.from({ length: setsToWin(initialFormat) }, emptySet),
+  );
   const [picking, setPicking] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -102,6 +115,14 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
       ],
       sets: scores,
     };
+    if (edit) {
+      startTransition(async () => {
+        const res = await proposeEditAction(edit.matchId, { ...input, note: note || null });
+        if (!res.ok) setServerError(res.error);
+        else router.push(`/matches/${edit.matchId}`);
+      });
+      return;
+    }
     startTransition(async () => {
       const res = await createMatchAction(input);
       if (!res.ok) {
@@ -122,7 +143,11 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
 
   const errorText = (e: ScoreError) => t(`errors.${e.code}`, { set: (e.set ?? 0) + 1 });
   const serverErrorText = (code: string) =>
-    t.has(`errors.${code}` as "errors.generic") ? t(`errors.${code}` as "errors.generic") : t("errors.generic");
+    t.has(`errors.${code}` as "errors.generic")
+      ? t(`errors.${code}` as "errors.generic")
+      : tc.has(`errors.${code}` as "errors.generic")
+        ? tc(`errors.${code}` as "errors.generic")
+        : t("errors.generic");
   const showScoreErrors = submitted || sets.some((s) => s.team1 + s.team2 > 0);
   const scoreErrors = result.errors.filter((e) => submitted || e.code !== "match_not_finished");
 
@@ -135,8 +160,27 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
       }}
       noValidate
     >
-      <div className="section">{t("when")}</div>
-      <div className="card">
+      {edit ? (
+        <div className="card">
+          <p className="hint">{tc("editHint")}</p>
+          <label className="field">
+            <span>{t("format")}</span>
+            <select value={format} onChange={(e) => changeFormat(e.target.value as MatchFormat)}>
+              {MATCH_FORMATS.map((f) => (
+                <option key={f} value={f}>
+                  {t(`formats.${f}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{tc("note")}</span>
+            <input value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
+          </label>
+        </div>
+      ) : null}
+      <div className="section" hidden={!!edit}>{t("when")}</div>
+      <div className="card" hidden={!!edit}>
         <div className="egrid">
           <label>
             {t("date")}
@@ -302,11 +346,13 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
 
       <div className="stack">
         <button type="submit" className="button primary" disabled={pending}>
-          {pending ? t("saving") : t("save")}
+          {pending ? t("saving") : edit ? tc("sendEdit") : t("save")}
         </button>
-        <button type="button" className="button" disabled={pending} onClick={() => submit(true)}>
-          {t("saveAnother")}
-        </button>
+        {edit ? null : (
+          <button type="button" className="button" disabled={pending} onClick={() => submit(true)}>
+            {t("saveAnother")}
+          </button>
+        )}
       </div>
 
       {picking !== null ? (

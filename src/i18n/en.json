@@ -14,12 +14,14 @@
     "featureGroups": "Private groups with their own leaderboard",
     "signIn": "Sign in",
     "welcome": "Hi {name}",
-    "signedInIntro": "Enter a match after you play. Confirmation by the other players and the rankings arrive in the next versions.",
+    "signedInIntro": "Enter a match after you play. The other players confirm the result. The rankings arrive in the next version.",
     "yourProfile": "Your profile",
     "handle": "@{handle}",
     "recentMatches": "My recent matches",
     "noMatches": "No matches yet. Enter your first match.",
-    "allMatches": "All matches"
+    "allMatches": "All matches",
+    "toConfirm": "To confirm",
+    "toConfirmHint": "Is the result right? Approve it or propose a change."
   },
   "language": {
     "label": "Language",
@@ -33,7 +35,8 @@
     "admin": "Admin",
     "addMatch": "Add match",
     "matches": "Matches",
-    "profile": "Profile"
+    "profile": "Profile",
+    "toConfirm": "{count, plural, one {# match to confirm} other {# matches to confirm}}"
   },
   "login": {
     "title": "Sign in",
@@ -169,5 +172,46 @@
     "notFound": "Match not found.",
     "new": "New match",
     "none": "No matches."
+  },
+  "confirm": {
+    "title": "Confirmation",
+    "votes": "{approvals} of {majority} approvals needed",
+    "approved": "Approved",
+    "objected": "Objected",
+    "waiting": "Not voted yet",
+    "proposer": "Entered this version",
+    "guestNoVote": "Guest, does not vote",
+    "approve": "Correct, approve",
+    "object": "Not correct",
+    "objectComment": "What is wrong? (optional)",
+    "sendObjection": "Send objection",
+    "cancel": "Cancel",
+    "proposeEdit": "Propose a change",
+    "void": "Void match",
+    "voidConfirm": "Are you sure? The match will no longer count anywhere.",
+    "voidYes": "Yes, void it",
+    "yourVote": "Your vote: {vote}",
+    "changeVote": "Change vote",
+    "rulesPending": "Without objections the result is confirmed automatically when the deadline passes.",
+    "rulesObjected": "Someone objected: without a majority the match becomes disputed when the deadline passes.",
+    "rulesDisputed": "Disputed matches do not count. Propose a corrected result, or have the creator or an admin void the match.",
+    "rulesConfirmed": "Confirmed on {date}. Something wrong after all? Propose a change; the match then stops counting until it is confirmed again.",
+    "rulesVoid": "This match was voided and does not count anywhere.",
+    "editTitle": "Propose a change",
+    "note": "Note (optional)",
+    "sendEdit": "Propose change",
+    "editHint": "Your proposal replaces the current result. All votes start over and a new deadline begins.",
+    "errors": {
+      "not_a_voter": "Only registered players in this match can vote.",
+      "is_proposer": "You entered this version yourself.",
+      "match_closed": "This match is already settled.",
+      "not_a_participant": "Only players in this match can propose a change.",
+      "match_void": "This match is void.",
+      "not_allowed": "Only the creator or an admin can do this.",
+      "already_void": "This match is already void.",
+      "confirmed": "Only an admin can void a confirmed match.",
+      "not_found": "Match not found.",
+      "generic": "That did not work. Please try again."
+    }
   }
 }

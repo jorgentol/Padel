@@ -11,7 +11,9 @@ import {
   type Match,
   type MatchRevision,
   type Player,
+  type RevisionTeams,
 } from "@/db/schema";
+import { deadlineFrom } from "@/domain/confirmation";
 import { handleCandidates } from "@/domain/handle";
 import { evaluateMatch, MATCH_FORMATS, type MatchResult, type SetScore } from "@/domain/scoring";
 
@@ -150,19 +152,27 @@ export function todayIn(timeZone = process.env.TZ || "Europe/Amsterdam"): string
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
-export async function createMatch(
-  me: Player,
-  raw: unknown,
-): Promise<{ ok: true; id: string } | { ok: false; error: CreateMatchError }> {
-  const parsed = newMatchSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: { code: "invalid_input" } };
-  const input = parsed.data;
+export const resultInputSchema = newMatchSchema.pick({ format: true, endedEarly: true, teams: true, sets: true });
+export type ResultInput = z.infer<typeof resultInputSchema>;
 
+export interface CheckedResult {
+  teams: RevisionTeams;
+  sets: SetScore[];
+}
+
+/**
+ * Validate players and score of a result (new match or edit): four distinct,
+ * usable players including `me`, and a valid score for the format.
+ */
+export async function checkResult(
+  me: Player,
+  input: ResultInput,
+  /** Players already in the match being edited; their guests may stay in it. */
+  alreadyInMatch: readonly string[] = [],
+): Promise<{ ok: true; value: CheckedResult } | { ok: false; error: CreateMatchError }> {
   const ids = [...input.teams[0], ...input.teams[1]];
   if (new Set(ids).size !== 4) return { ok: false, error: { code: "duplicate_player" } };
   if (!ids.includes(me.id)) return { ok: false, error: { code: "not_a_participant" } };
-  // Allow one day of slack for time zones.
-  if (input.playedOn > addDays(todayIn(), 1)) return { ok: false, error: { code: "future_date" } };
 
   const sets: SetScore[] = input.sets.map((s) => ({
     team1: s.team1,
@@ -173,19 +183,54 @@ export async function createMatch(
   const result = evaluateMatch(input.format, sets, { endedEarly: input.endedEarly });
   if (!result.valid) return { ok: false, error: { code: "invalid_score", result } };
 
-  const db = getDb();
-  const found = await db
+  const found = await getDb()
     .select({ id: player.id, userId: player.userId, createdBy: player.createdByPlayerId, deletedAt: player.deletedAt })
     .from(player)
     .where(inArray(player.id, ids));
-  // Registered players, or guests created by me. Deleted players can't be added.
-  const usable = found.filter((p) => !p.deletedAt && (p.userId !== null || p.createdBy === me.id));
+  // Registered players, guests created by me, or anyone already in the match being edited.
+  // Deleted players can't be added (but may stay when already in the match).
+  const usable = found.filter(
+    (p) => alreadyInMatch.includes(p.id) || (!p.deletedAt && (p.userId !== null || p.createdBy === me.id)),
+  );
   if (usable.length !== 4) return { ok: false, error: { code: "unknown_player" } };
 
-  const deadline = new Date(Date.now() + autoApproveHours() * 3600_000);
-  const teams = { team1: input.teams[0], team2: input.teams[1] };
+  return { ok: true, value: { teams: { team1: input.teams[0], team2: input.teams[1] }, sets } };
+}
 
-  const id = await db.transaction(async (tx) => {
+export function setRows(revisionId: string, sets: SetScore[]) {
+  return sets.map((s, i) => ({
+    revisionId,
+    setNo: i + 1,
+    team1Games: s.team1,
+    team2Games: s.team2,
+    tiebreakTeam1Points: s.tiebreak?.team1 ?? null,
+    tiebreakTeam2Points: s.tiebreak?.team2 ?? null,
+    isSuperTiebreak: s.superTiebreak ?? false,
+  }));
+}
+
+export function playerRows(matchId: string, teams: RevisionTeams) {
+  return [teams.team1, teams.team2].flatMap((team, t) =>
+    team.map((playerId, slot) => ({ matchId, playerId, team: t + 1, slot: slot + 1 })),
+  );
+}
+
+export async function createMatch(
+  me: Player,
+  raw: unknown,
+): Promise<{ ok: true; id: string } | { ok: false; error: CreateMatchError }> {
+  const parsed = newMatchSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: { code: "invalid_input" } };
+  const input = parsed.data;
+  // Allow one day of slack for time zones.
+  if (input.playedOn > addDays(todayIn(), 1)) return { ok: false, error: { code: "future_date" } };
+
+  const checked = await checkResult(me, input);
+  if (!checked.ok) return checked;
+  const { teams, sets } = checked.value;
+  const deadline = deadlineFrom(new Date(), autoApproveHours());
+
+  const id = await getDb().transaction(async (tx) => {
     const [m] = await tx
       .insert(match)
       .values({
@@ -208,20 +253,8 @@ export async function createMatch(
         players: teams,
       })
       .returning({ id: matchRevision.id });
-    await tx.insert(matchSet).values(
-      sets.map((s, i) => ({
-        revisionId: rev.id,
-        setNo: i + 1,
-        team1Games: s.team1,
-        team2Games: s.team2,
-        tiebreakTeam1Points: s.tiebreak?.team1 ?? null,
-        tiebreakTeam2Points: s.tiebreak?.team2 ?? null,
-        isSuperTiebreak: s.superTiebreak ?? false,
-      })),
-    );
-    await tx.insert(matchPlayer).values(
-      input.teams.flatMap((team, t) => team.map((playerId, slot) => ({ matchId: m.id, playerId, team: t + 1, slot: slot + 1 }))),
-    );
+    await tx.insert(matchSet).values(setRows(rev.id, sets));
+    await tx.insert(matchPlayer).values(playerRows(m.id, teams));
     await tx.update(match).set({ currentRevisionId: rev.id }).where(eq(match.id, m.id));
     return m.id;
   });

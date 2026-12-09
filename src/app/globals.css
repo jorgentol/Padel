@@ -160,3 +160,16 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .revisions{margin:0;padding-left:2.2em}
 .board sup{font-size:.6em;margin-left:2px;color:var(--muted)}
 .alert.ok{border-color:var(--court);background:color-mix(in srgb,var(--court) 12%,var(--surface))}
+/* M3: confirmation */
+.votes{list-style:none;margin:0;gap:8px}
+.vote{display:flex;gap:10px;align-items:flex-start}
+.vote small{color:var(--muted)}
+.vote .comment{display:block;color:var(--fg);font-style:italic}
+.vote .mark{width:1.4em;text-align:center;font-weight:800;color:var(--muted)}
+.vote-approve .mark{color:var(--court)}
+.vote-object .mark{color:#c0392b}
+.bar button.primary{background:var(--court);border-color:var(--court);color:#fff}
+.bar button[aria-pressed="true"]{outline:3px solid var(--ball);outline-offset:1px}
+.navbadge{position:absolute;top:4px;margin-left:22px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#c0392b;color:#fff;font-size:.7rem;line-height:18px;letter-spacing:0;box-sizing:border-box}
+.bottomnav a{position:relative}
+.toconfirm{border-color:var(--ball);box-shadow:inset 6px 0 0 var(--ball)}

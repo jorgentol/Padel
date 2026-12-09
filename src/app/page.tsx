@@ -4,12 +4,13 @@ import { Avatar } from "@/components/Avatar";
 import { BottomNav } from "@/components/BottomNav";
 import { MatchCard } from "@/components/MatchCard";
 import { SiteHeader } from "@/components/SiteHeader";
-import { listMatchesForPlayer } from "@/lib/matches";
+import { getMatchViews, listFreshMatchesForPlayer, matchesToConfirm } from "@/lib/confirmation";
 import { getCurrentUser } from "@/lib/session";
 
 export default async function HomePage() {
   const [user, t] = await Promise.all([getCurrentUser(), getTranslations("home")]);
-  const recent = user ? await listMatchesForPlayer(user.player.id, { limit: 5 }) : [];
+  const recent = user ? await listFreshMatchesForPlayer(user.player.id, { limit: 5 }) : [];
+  const toConfirm = user ? await getMatchViews(await matchesToConfirm(user.player)) : [];
   return (
     <main className="wrap">
       <SiteHeader />
@@ -32,6 +33,17 @@ export default async function HomePage() {
               <span className="tag">{t("handle", { handle: user.player.handle })}</span>
             </span>
           </Link>
+          {toConfirm.length > 0 ? (
+            <>
+              <div className="section">{t("toConfirm")}</div>
+              <p className="hint">{t("toConfirmHint")}</p>
+              <div className="archive">
+                {toConfirm.map((v) => (
+                  <MatchCard key={v.match.id} view={v} meId={user.player.id} highlight />
+                ))}
+              </div>
+            </>
+          ) : null}
           <div className="section">{t("recentMatches")}</div>
           <div className="archive">
             {recent.length === 0 ? <p className="hint">{t("noMatches")}</p> : null}

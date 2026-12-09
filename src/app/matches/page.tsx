@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/BottomNav";
 import { MatchCard } from "@/components/MatchCard";
 import { SiteHeader } from "@/components/SiteHeader";
-import { listMatchesForPlayer, MATCH_STATUSES, type MatchStatus } from "@/lib/matches";
+import { listFreshMatchesForPlayer } from "@/lib/confirmation";
+import { MATCH_STATUSES, type MatchStatus } from "@/lib/matches";
 import { requireUser } from "@/lib/session";
 
 export default async function MatchesPage({ searchParams }: PageProps<"/matches">) {
@@ -11,7 +12,7 @@ export default async function MatchesPage({ searchParams }: PageProps<"/matches"
   const [t, params] = await Promise.all([getTranslations("match"), searchParams]);
   const raw = Array.isArray(params.status) ? params.status[0] : params.status;
   const status = MATCH_STATUSES.includes(raw as MatchStatus) ? (raw as MatchStatus) : undefined;
-  const views = await listMatchesForPlayer(me.player.id, { status, limit: 100 });
+  const views = await listFreshMatchesForPlayer(me.player.id, { status, limit: 100 });
 
   return (
     <main className="wrap">

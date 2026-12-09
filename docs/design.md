@@ -175,6 +175,8 @@ State machine per match (always about the current revision):
 7. **Single voter** (only the creator is registered): auto-confirms after 24h since nobody can object.
 8. A confirmed match can be reopened only by proposing an edit; it then leaves the stats until confirmed again.
 
+Votes can be changed until the match is settled, and votes are also accepted on a disputed match (a later majority confirms it). The creator may void a pending or disputed match; an admin may void any match. An edit may keep guests that are already in the match, even guests created by someone else.
+
 Auto-approve is done by a sweeper started from Next.js `instrumentation.ts` (every 5 minutes, idempotent `UPDATE … WHERE status='pending' AND deadline_at < now()`), plus a lazy check whenever a match is read. With more than one app replica use a Postgres advisory lock; v1 runs one replica.
 
 Only `confirmed` matches count in stats and rankings. Pending matches show in the player's own history with a "waiting for confirmation" label.
