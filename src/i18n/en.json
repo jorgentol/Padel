@@ -49,7 +49,8 @@
     "devHint": "Creates a test account with this name. Never enabled in production.",
     "devName": "Name",
     "devSubmit": "Sign in as test user",
-    "privacy": "Other players only see your display name and handle. Your email address stays private."
+    "privacy": "Other players only see your display name and handle. Your email address stays private.",
+    "privacyLink": "Privacy policy"
   },
   "settings": {
     "title": "Settings",
@@ -406,5 +407,35 @@
       "declined": "declined",
       "cancelled": "cancelled"
     }
+  },
+  "privacyPage": {
+    "title": "Privacy",
+    "intro": "Padel Games is a small site for recording padel matches with friends. This page explains which data it keeps and why.",
+    "what": {
+      "title": "What we store",
+      "body": "When you sign in with Google, Microsoft or another login provider, we receive your name, email address and profile picture from that provider. We also store the matches you and others enter, the votes to confirm them, and the statistics and ratings calculated from them. For each login session we keep the IP address and browser type, to keep your account secure."
+    },
+    "shown": {
+      "title": "What others see",
+      "body": "Other players see your display name, handle and profile picture, your matches and your statistics. Your email address is never shown to other players. You can hide yourself from the global ranking in Settings."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "body": "We only use the cookies the site needs: one to keep you signed in and one to remember your language. No advertising or tracking cookies, and no analytics services."
+    },
+    "where": {
+      "title": "Where the data lives",
+      "body": "The data is stored on a private server in the Netherlands, with daily backups that are kept for up to four weeks. It is not sold or shared with anyone. The login provider you choose (for example Google) handles the sign-in under its own privacy policy."
+    },
+    "delete": {
+      "title": "Deleting your data",
+      "body": "You can delete your account at any time in Settings. Your login data and email address are then removed. Matches you played in stay for the other players, shown as 'Deleted player'. Backups containing your data disappear within four weeks."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "Questions about your data? Email",
+      "noEmail": "Questions about your data? Ask the administrator of this site."
+    },
+    "back": "Back to Padel Games"
   }
 }
