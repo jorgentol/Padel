@@ -256,7 +256,8 @@
       "games": "Gewonnen games",
       "wins": "Gewonnen wedstrijden",
       "winpct": "Winst %",
-      "diff": "Gamesaldo"
+      "diff": "Gamesaldo",
+      "mmr": "MMR"
     },
     "period": {
       "all": "Altijd",
@@ -304,6 +305,12 @@
     "sharedMatches": "Samen gespeeld",
     "settings": "Instellingen",
     "guestNote": "Gast, toegevoegd door jou",
-    "hidden": "Verborgen uit de algemene ranglijst"
+    "hidden": "Verborgen uit de algemene ranglijst",
+    "colMmr": "MMR",
+    "mmr": "MMR",
+    "calibrating": "Kalibreren {done}/{total}",
+    "mmrHistory": "MMR-verloop",
+    "mmrChange": "MMR-wijziging",
+    "mmrHint": "Iedereen begint op 1000. Je eerste 10 wedstrijden tellen dubbel."
   }
 }

@@ -1,5 +1,6 @@
 import { PERIODS, gameDiff, winPct, type Period, type Totals } from "@/domain/stats";
 import { apiError, withUser } from "@/lib/api";
+import { ratingHistory } from "@/lib/mmr";
 import { findProfile, playerStats } from "@/lib/stats";
 
 const withPct = (t: Totals) => ({ ...t, winPct: winPct(t), gameDiff: gameDiff(t) });
@@ -17,6 +18,7 @@ export function GET(request: Request, ctx: RouteContext<"/api/players/[handle]/s
     const s = await playerStats(found.player.id, period);
     return Response.json({
       player: ref(found.player),
+      mmr: { value: found.player.mmr, ratedMatches: found.player.ratedMatches, history: await ratingHistory(found.player.id) },
       period,
       totals: withPct(s.totals),
       form: s.mine.slice(0, 5).map((r) => r.outcome),

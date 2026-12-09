@@ -5,9 +5,12 @@ import { Avatar } from "@/components/Avatar";
 import { BottomNav } from "@/components/BottomNav";
 import { MatchCard } from "@/components/MatchCard";
 import { SiteHeader } from "@/components/SiteHeader";
+import { MmrChart } from "@/components/MmrChart";
 import { StatTiles } from "@/components/StatTiles";
+import { CALIBRATION_MATCHES } from "@/domain/mmr";
 import { gameDiff, PERIODS, winPct, type Period, type Totals } from "@/domain/stats";
 import { getMatchViews } from "@/lib/confirmation";
+import { ratingHistory } from "@/lib/mmr";
 import { requireUser } from "@/lib/session";
 import { findProfile, playerStats, type RankedPlayer } from "@/lib/stats";
 
@@ -21,7 +24,12 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/p
   const rawPeriod = Array.isArray(query.period) ? query.period[0] : query.period;
   const period: Period = PERIODS.includes(rawPeriod as Period) ? (rawPeriod as Period) : "all";
 
-  const [t, format, stats] = await Promise.all([getTranslations("stats"), getFormatter(), playerStats(p.id, period)]);
+  const [t, format, stats, history] = await Promise.all([
+    getTranslations("stats"),
+    getFormatter(),
+    playerStats(p.id, period),
+    ratingHistory(p.id),
+  ]);
   const views = await getMatchViews(stats.mine.slice(0, 10).map((r) => r.matchId));
   const isMe = p.id === me.player.id;
   const linkable = (x: RankedPlayer) => x.deletedAt === null && (x.userId !== null || x.id === me.player.id);
@@ -84,6 +92,17 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/p
           </p>
         </div>
       </header>
+      <div className="card mmrcard">
+        <div className="mmr">
+          <b>{p.mmr}</b>
+          <span className="hint">
+            {t("mmr")}
+            {p.ratedMatches < CALIBRATION_MATCHES ? ` · ${t("calibrating", { done: p.ratedMatches, total: CALIBRATION_MATCHES })}` : ""}
+          </span>
+        </div>
+        <MmrChart points={history} label={t("mmrHistory")} />
+        {p.ratedMatches < CALIBRATION_MATCHES ? <p className="hint">{t("mmrHint")}</p> : null}
+      </div>
       <nav className="filters" aria-label="Period">
         {PERIODS.map((x) => (
           <Link key={x} href={`/players/${p.handle}?period=${x}`} aria-current={period === x ? "page" : undefined}>

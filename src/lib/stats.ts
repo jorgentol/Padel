@@ -83,9 +83,11 @@ const playerColumns = {
   userId: player.userId,
   deletedAt: player.deletedAt,
   hideFromRankings: player.hideFromRankings,
+  mmr: player.mmr,
+  ratedMatches: player.ratedMatches,
 };
 
-export type RankedPlayer = PlayerSummary & { hideFromRankings: boolean };
+export type RankedPlayer = PlayerSummary & { hideFromRankings: boolean; mmr: number; ratedMatches: number };
 
 export async function playersById(ids: string[]): Promise<Map<string, RankedPlayer>> {
   if (ids.length === 0) return new Map();
@@ -108,15 +110,15 @@ export async function rankings(sort: SortKey, period: Period, groupId?: string |
   const dtotals = duoTotals(results);
   const people = await playersById([...ptotals.keys()]);
 
-  const playerRows: { item: RankedPlayer; totals: Totals }[] = [];
+  const playerRows: { item: RankedPlayer; totals: Totals; mmr: number }[] = [];
   for (const [id, totals] of ptotals) {
     const p = people.get(id);
-    if (listable(p)) playerRows.push({ item: p, totals });
+    if (listable(p)) playerRows.push({ item: p, totals, mmr: p.mmr });
   }
-  const duoRows: { item: [RankedPlayer, RankedPlayer]; totals: Totals }[] = [];
+  const duoRows: { item: [RankedPlayer, RankedPlayer]; totals: Totals; mmr: number }[] = [];
   for (const [key, totals] of dtotals) {
     const [a, b] = key.split("|").map((id) => people.get(id));
-    if (listable(a) && listable(b)) duoRows.push({ item: [a, b], totals });
+    if (listable(a) && listable(b)) duoRows.push({ item: [a, b], totals, mmr: Math.round((a.mmr + b.mmr) / 2) });
   }
   return { players: rank(playerRows, sort, minMatches), duos: rank(duoRows, sort, minMatches) };
 }

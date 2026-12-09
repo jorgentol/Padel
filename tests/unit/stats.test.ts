@@ -119,6 +119,12 @@ describe("rank", () => {
     expect(rank(rows, "diff").map((x) => x.item)).toEqual(["c", "a", "b", "d"]);
   });
 
+  it("sorts by MMR when given, treating a missing MMR as 0", () => {
+    const withMmr = rows.map((r, i) => (i === 0 ? r : { ...r, mmr: 1000 + i }));
+    expect(rank(withMmr, "mmr")[0].mmr).toBe(1003);
+    expect(rank(withMmr, "mmr").at(-1)!.mmr).toBeUndefined();
+  });
+
   it("leaves out players without matches", () => {
     expect(rank(rows, "games").some((x) => x.item === "e")).toBe(false);
   });

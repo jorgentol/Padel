@@ -1,4 +1,5 @@
 import "server-only";
+import { recomputeRatingsSafely } from "@/lib/mmr";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { guestLinkRequest, matchPlayer, matchRevision, player, type Player } from "@/db/schema";
@@ -149,6 +150,7 @@ export async function resolveLink(
       .set({ mergedIntoPlayerId: targetId, claimedAt: now })
       .where(and(eq(player.id, guestId), isNull(player.mergedIntoPlayerId)));
   });
+  if (action === "accept") await recomputeRatingsSafely();
   return { ok: true };
 }
 

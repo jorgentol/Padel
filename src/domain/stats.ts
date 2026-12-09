@@ -109,12 +109,14 @@ export function sumTotals(a: Totals, b: Totals): Totals {
 // Rankings
 // ---------------------------------------------------------------------------
 
-export const SORT_KEYS = ["games", "wins", "winpct", "diff"] as const;
+export const SORT_KEYS = ["games", "wins", "winpct", "diff", "mmr"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
 export interface RankRow<T> {
   item: T;
   totals: Totals;
+  /** Current MMR (a duo: the average of both); used by the "mmr" sort. */
+  mmr?: number;
 }
 
 export interface Ranked<T> extends RankRow<T> {
@@ -122,8 +124,11 @@ export interface Ranked<T> extends RankRow<T> {
   position: number;
 }
 
-function sortValue(t: Totals, key: SortKey): number {
+function sortValue(row: RankRow<unknown>, key: SortKey): number {
+  const t = row.totals;
   switch (key) {
+    case "mmr":
+      return row.mmr ?? 0;
     case "games":
       return t.gamesWon;
     case "wins":
@@ -144,14 +149,14 @@ export function rank<T>(rows: readonly RankRow<T>[], key: SortKey, minMatches = 
   const eligible = key === "winpct" ? rows.filter((r) => r.totals.matches >= minMatches) : rows.filter((r) => r.totals.matches > 0);
   const sorted = [...eligible].sort(
     (a, b) =>
-      sortValue(b.totals, key) - sortValue(a.totals, key) ||
+      sortValue(b, key) - sortValue(a, key) ||
       gameDiff(b.totals) - gameDiff(a.totals) ||
       b.totals.gamesWon - a.totals.gamesWon,
   );
   const ranked: Ranked<T>[] = [];
   sorted.forEach((row, i) => {
     const prev = ranked[i - 1];
-    const tied = prev && sortValue(prev.totals, key) === sortValue(row.totals, key);
+    const tied = prev && sortValue(prev, key) === sortValue(row, key);
     ranked.push({ ...row, position: tied ? prev.position : i + 1 });
   });
   return ranked;

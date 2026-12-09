@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { canProposeEdit, canVoid, canVote } from "@/domain/confirmation";
 import { getFreshMatchView, loadConfirmation } from "@/lib/confirmation";
 import { getPickablePlayers, listRevisions } from "@/lib/matches";
+import { matchRatingChanges } from "@/lib/mmr";
 import { VotePanel } from "./VotePanel";
 import { requireUser } from "@/lib/session";
 
@@ -16,13 +17,15 @@ export default async function MatchPage({ params }: PageProps<"/matches/[id]">) 
 
   const { match, revision, teams, sets, result } = view;
   const now = new Date();
-  const [t, tc, tp, format, revisions, confirmation] = await Promise.all([
+  const [t, tc, tp, ts, format, revisions, confirmation, deltas] = await Promise.all([
     getTranslations("match"),
     getTranslations("confirm"),
     getTranslations("player"),
+    getTranslations("stats"),
     getFormatter(),
     listRevisions(id),
     loadConfirmation(view),
+    match.status === "confirmed" ? matchRatingChanges(id) : Promise.resolve(new Map<string, number>()),
   ]);
   const { state, tally, votes, voterIds } = confirmation;
   const voteBy = new Map(votes.map((v) => [v.playerId, v]));
@@ -141,6 +144,13 @@ export default async function MatchPage({ params }: PageProps<"/matches/[id]">) 
               </span>
               <span>
                 <b>{name(p)}</b> <small>{label}</small>
+                {deltas.has(p.id) ? (
+                  <small className={`delta ${deltas.get(p.id)! >= 0 ? "up" : "down"}`} title={ts("mmrChange")}>
+                    {" "}
+                    {deltas.get(p.id)! >= 0 ? "+" : ""}
+                    {deltas.get(p.id)} {ts("mmr")}
+                  </small>
+                ) : null}
                 {v?.comment ? <small className="comment">“{v.comment}”</small> : null}
               </span>
             </li>

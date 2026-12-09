@@ -1,4 +1,5 @@
 import "server-only";
+import { recomputeRatingsSafely } from "@/lib/mmr";
 import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
@@ -87,7 +88,8 @@ export async function loadConfirmation(view: MatchView, db: Db | Tx = getDb()): 
  * and store it when it changed. Locks the match row; safe to call from anywhere.
  */
 export async function refreshStatus(matchId: string, now = new Date()): Promise<MatchStatus | null> {
-  return getDb().transaction(async (tx) => {
+  let ratingsChanged = false;
+  const next = await getDb().transaction(async (tx) => {
     const [m] = await tx.select().from(match).where(eq(match.id, matchId)).for("update");
     if (!m || !m.currentRevisionId) return null;
     const [rev] = await tx.select().from(matchRevision).where(eq(matchRevision.id, m.currentRevisionId));
@@ -108,9 +110,12 @@ export async function refreshStatus(matchId: string, now = new Date()): Promise<
         .update(match)
         .set({ status: next, confirmedAt: next === "confirmed" ? now : null })
         .where(eq(match.id, m.id));
+      ratingsChanged = next === "confirmed" || m.status === "confirmed";
     }
     return next;
   });
+  if (ratingsChanged) await recomputeRatingsSafely();
+  return next;
 }
 
 /** Lazy check on read: apply passed deadlines to the given views (mutates them). */
@@ -246,6 +251,7 @@ export async function proposeRevision(me: Player, view: MatchView, raw: unknown)
       .where(eq(match.id, m.id));
   });
   const status = (await refreshStatus(view.match.id)) ?? "pending";
+  if (view.match.status === "confirmed" && status !== "confirmed") await recomputeRatingsSafely();
   return { ok: true, status };
 }
 
@@ -253,6 +259,7 @@ export async function voidMatch(me: Player, view: MatchView, isAdmin: boolean): 
   const denied = canVoid(view.match.status, { isCreator: view.match.createdByPlayerId === me.id, isAdmin });
   if (denied) return { ok: false, error: { code: denied } };
   await getDb().update(match).set({ status: "void", confirmedAt: null }).where(eq(match.id, view.match.id));
+  if (view.match.status === "confirmed") await recomputeRatingsSafely();
   return { ok: true, status: "void" };
 }
 

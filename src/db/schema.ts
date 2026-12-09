@@ -116,6 +116,9 @@ export const player = pgTable(
     mergedIntoPlayerId: uuid("merged_into_player_id"),
     locale: text("locale"),
     hideFromRankings: boolean("hide_from_rankings").notNull().default(false),
+    /** Current MMR and number of rated matches; rebuilt by the replay (section 8a). */
+    mmr: integer("mmr").notNull().default(1000),
+    ratedMatches: integer("rated_matches").notNull().default(0),
     /** Set when the user deleted their account; the row stays for match history. */
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     ...timestamps,
@@ -270,6 +273,25 @@ export const guestLinkRequest = pgTable(
     uniqueIndex("guest_link_one_pending_uidx").on(t.guestPlayerId).where(sql`${t.status} = 'pending'`),
     index("guest_link_target_idx").on(t.targetPlayerId),
   ],
+);
+
+/** One MMR change per player per rated match; rebuilt by the replay (section 8a). */
+export const ratingEvent = pgTable(
+  "rating_event",
+  {
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => match.id, { onDelete: "cascade" }),
+    playerId: uuid("player_id")
+      .notNull()
+      .references(() => player.id),
+    seq: integer("seq").notNull(),
+    mmrBefore: integer("mmr_before").notNull(),
+    mmrAfter: integer("mmr_after").notNull(),
+    delta: integer("delta").notNull(),
+    calibrating: boolean("calibrating").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.matchId, t.playerId] }), index("rating_event_player_idx").on(t.playerId, t.seq)],
 );
 
 export type User = typeof user.$inferSelect;

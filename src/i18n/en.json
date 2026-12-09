@@ -256,7 +256,8 @@
       "games": "Games won",
       "wins": "Matches won",
       "winpct": "Win %",
-      "diff": "Game difference"
+      "diff": "Game difference",
+      "mmr": "MMR"
     },
     "period": {
       "all": "All time",
@@ -304,6 +305,12 @@
     "sharedMatches": "Played together",
     "settings": "Settings",
     "guestNote": "Guest, added by you",
-    "hidden": "Hidden from the global ranking"
+    "hidden": "Hidden from the global ranking",
+    "colMmr": "MMR",
+    "mmr": "MMR",
+    "calibrating": "Calibrating {done}/{total}",
+    "mmrHistory": "MMR history",
+    "mmrChange": "MMR change",
+    "mmrHint": "Everyone starts at 1000. Your first 10 matches count double."
   }
 }

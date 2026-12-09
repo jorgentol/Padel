@@ -227,7 +227,7 @@ Formula (`/src/domain/mmr.ts`, pure and fully unit-tested):
 Rules:
 - Only `confirmed` matches are rated. Guests have an MMR too (so their opponents' expectations are right). After a guest is linked to an account, the replay rates those matches for the account. Guests are not shown in rankings.
 - Matches are rated in play order (`played_on`, `played_at`, `confirmed_at`). Because results can be confirmed late, edited after confirmation, voided, or entered for an earlier date, the ratings are **recomputed by replaying all confirmed matches** whenever a match is confirmed, reopened or voided. At this scale (thousands of matches) that takes milliseconds.
-- Storage: `rating_event(match_id, player_id, mmr_before, mmr_after, delta, calibrating)` rebuilt by the replay, and `player.mmr` + `player.rated_matches` as the current values.
+- Storage: `rating_event(match_id, player_id, seq, mmr_before, mmr_after, delta, calibrating)` rebuilt by the replay (`src/lib/mmr.ts`, serialised with an advisory lock; also run once at startup), and `player.mmr` + `player.rated_matches` as the current values.
 - UI: MMR on the player page with a small history chart, a "calibrating 3/10" label during calibration, the MMR change per player on the match page (+18 / −18), and MMR as a sort option in the rankings.
 
 ## 9. Groups
