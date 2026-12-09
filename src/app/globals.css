@@ -196,7 +196,14 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .profilehead .name{font-family:var(--display);font-weight:800;font-size:2rem;text-transform:uppercase;line-height:1}
 .board{overflow-x:auto}
 .board th,.board td{padding-left:8px;padding-right:8px}
-.board th:first-child,.board td:first-child{padding-left:14px;white-space:nowrap}
+.board th:first-child,.board td:first-child{padding-left:14px}
+.board th:not(:first-child),.board td:not(:first-child){white-space:nowrap}
+.board .rk{display:flex;align-items:baseline}
+.board .rk .pos{flex:none}
+.board .rk .who{min-width:0;overflow-wrap:anywhere}
+.board .guesttag{margin-left:4px;font-family:inherit;font-size:.6em;font-weight:600;letter-spacing:.08em;color:var(--muted);text-decoration:none;display:inline-block}
+/* Ranking pages use more of a wide screen */
+.wrap.wide{max-width:760px}
 .board th:last-child,.board td:last-child{padding-right:14px}
 .board td.num{font-size:1.5rem}
 /* M5: MMR */

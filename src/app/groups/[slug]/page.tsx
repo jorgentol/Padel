@@ -31,7 +31,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
   const views = await getMatchViews(matchIds);
 
   return (
-    <main className="wrap">
+    <main className="wrap wide">
       <SiteHeader />
       <header className="stackhead">
         <h1>{group.name}</h1>

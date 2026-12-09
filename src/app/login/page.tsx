@@ -42,7 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="hint">{t("devHint")}</p>
           <label className="field">
             <span>{t("devName")}</span>
-            <input name="name" required maxLength={40} defaultValue="Elmer" autoComplete="off" />
+            <input name="name" required maxLength={40} autoComplete="off" autoFocus />
           </label>
           <button type="submit">{t("devSubmit")}</button>
         </form>

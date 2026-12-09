@@ -321,7 +321,8 @@
     "mmrHistory": "MMR history",
     "mmrChange": "MMR change",
     "mmrHint": "Everyone starts at 1000. Your first 10 matches count double.",
-    "periodLabel": "Period"
+    "periodLabel": "Period",
+    "guestTag": "guest"
   },
   "groups": {
     "myGroups": "Groups",

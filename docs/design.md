@@ -93,7 +93,7 @@ A match needs four players but not every friend will have an account yet. Suppor
 - **Linking to an account:** when the guest later signs up, the player who created the guest links it to that account from `/guests` (search registered players, pick one). The account owner gets a link request on their home page and must **accept** it; only then the guest is merged: every match, revision and stat of the guest moves to the account, and the guest disappears from guest lists. The owner can also decline, and the creator can cancel a pending request.
 - A link is refused when the guest and the account played in the same match (one person can't be on court twice); fix that match first.
 - Guests cannot vote. Majority is computed over registered participants (section 7).
-- Guest names are visible only in matches and in groups they belong to; they do not appear in the global ranking until linked.
+- Guest names are visible in matches, in groups they belong to, and in the global ranking (marked "guest", without a profile link for others; decided by Jorgen on 2026-12-09). A guest's profile page stays visible only to its creator.
 
 ## 5. Data model (Postgres, Drizzle)
 
@@ -200,7 +200,7 @@ For each confirmed match, each team scores: match result (W/L/draw), sets won/lo
   - Win % ranking requires a minimum number of matches (default 5) to appear.
   - Ties share a position, as in the old app.
 - Implementation (M4): each revision stores its evaluated result (`winner`, `team1_sets`/`team2_sets`, `team1_games`/`team2_games`). One SQL view, `team_result`, gives one row per team per confirmed match (current revision only). `src/lib/stats.ts` loads those rows with the period/group/player filter and aggregates them with the pure functions in `src/domain/stats.ts` (duo totals, player totals as the sum of duos, ranking, partners, opponents, form, streak). The scale (hundreds to thousands of matches) needs no caching or extra views. An integration test (`pnpm test:integration`, Postgres in CI) checks the view against the domain.
-- Who appears: the global ranking lists only registered, non-deleted players who did not hide themselves, and duos of two such players. Profiles: deleted players are not shown; a guest's page is visible only to the player who added it; a linked guest redirects to the account's profile.
+- Who appears: the global ranking lists non-deleted players, registered players and guests alike, who did not hide themselves, and duos of two such players; guests are marked "guest". Profiles: deleted players are not shown; a guest's page is visible only to the player who added it; a linked guest redirects to the account's profile.
 - MMR is a separate rating next to these stats, see section 8a.
 
 ## 8a. MMR rating (added 2026-12-09, decided with Jorgen)
@@ -225,7 +225,7 @@ Formula (`/src/domain/mmr.ts`, pure and fully unit-tested):
 - Change `Δ = round(K × M × (S − E))` for each player of the team. Partners get the same change except during calibration.
 
 Rules:
-- Only `confirmed` matches are rated. Guests have an MMR too (so their opponents' expectations are right). After a guest is linked to an account, the replay rates those matches for the account. Guests are not shown in rankings.
+- Only `confirmed` matches are rated. Guests have an MMR too (so their opponents' expectations are right). After a guest is linked to an account, the replay rates those matches for the account. Guests are shown in rankings, marked "guest".
 - Matches are rated in play order (`played_on`, `played_at`, `confirmed_at`). Because results can be confirmed late, edited after confirmation, voided, or entered for an earlier date, the ratings are **recomputed by replaying all confirmed matches** whenever a match is confirmed, reopened or voided. At this scale (thousands of matches) that takes milliseconds.
 - Storage: `rating_event(match_id, player_id, seq, mmr_before, mmr_after, delta, calibrating)` rebuilt by the replay (`src/lib/mmr.ts`, serialised with an advisory lock; also run once at startup), and `player.mmr` + `player.rated_matches` as the current values.
 - UI: MMR on the player page with a small history chart, a "calibrating 3/10" label during calibration, the MMR change per player on the match page (+18 / −18), and MMR as a sort option in the rankings.
@@ -346,7 +346,6 @@ AUTO_APPROVE_HOURS=24
 - Unit (Vitest): every rule in `scoring.ts`, every transition in `confirmation.ts` (including time travel past the deadline, objections, edits, single voter, guests), stats aggregation with rotating partners.
 - Integration: Postgres via Testcontainers or the dev compose; SQL views match the domain stats.
 - E2E (Playwright): sign in with a test OIDC provider or a dev-only credentials login enabled by `NODE_ENV=development`, add a match, confirm from another user, see rankings update.
-- Seed script with the original four players (Elmer, Johan, John, Michel) as guests and a set of sample matches.
 
 ## 15. Milestones (each ends in a working, deployable state)
 

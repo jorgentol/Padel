@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
 import { gameDiff, PERIODS, SORT_KEYS, winPct, type Period, type SortKey } from "@/domain/stats";
 import type { Rankings } from "@/lib/stats";
@@ -89,19 +90,27 @@ export async function RankingBoard({
                   : profileLink(row.item)
                     ? `/players/${row.item.handle}`
                     : null;
-                const label = people.map((p) => p.displayName).join(" & ");
+                const label = people.map((p, i) => (
+                  <Fragment key={p.id}>
+                    {i > 0 ? " & " : null}
+                    {p.displayName}
+                    {p.userId === null ? <small className="guesttag">{t("guestTag")}</small> : null}
+                  </Fragment>
+                ));
                 const d = gameDiff(row.totals);
                 return (
                   <tr key={people.map((p) => p.id).join("|")} className={`${row.position === 1 ? "top" : ""}${isMe ? " me" : ""}`}>
                     <td>
-                      <span className="pos">{row.position}</span>
-                      {link ? (
-                        <Link href={link} className="who">
-                          {label}
-                        </Link>
-                      ) : (
-                        <span className="who">{label}</span>
-                      )}
+                      <div className="rk">
+                        <span className="pos">{row.position}</span>
+                        {link ? (
+                          <Link href={link} className="who">
+                            {label}
+                          </Link>
+                        ) : (
+                          <span className="who">{label}</span>
+                        )}
+                      </div>
                     </td>
                     <td>{row.totals.matches}</td>
                     <td>{row.totals.wins}</td>
