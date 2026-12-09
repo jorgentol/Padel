@@ -17,7 +17,7 @@ The design document is [docs/design.md](docs/design.md). Read it before starting
 ```sh
 pnpm install
 docker compose -f docker-compose.dev.yml up -d   # local Postgres on :5432
-cp .env.example .env                            # then adjust if needed
+cp .env.example .env.local                      # then set BETTER_AUTH_SECRET
 pnpm db:migrate        # apply migrations (src/db/migrations)
 pnpm dev               # http://localhost:3000
 
@@ -39,4 +39,7 @@ Run lint, typecheck and test before every commit; CI runs the same plus a Docker
 - Database access goes through `getDb()` in `src/db/index.ts`. Schema in `src/db/schema.ts`; never edit a committed migration, add a new one.
 - Locale: cookie `locale`, else Accept-Language, else Dutch (`src/i18n/locale.ts`). Every new string goes in both `nl.json` and `en.json` (a test checks the keys match).
 - Styling: theme variables and shared classes in `src/app/globals.css` (ported from the original app); page-specific styles in CSS modules.
+- Auth: Better Auth (`src/lib/auth.ts`, created lazily by `getAuth()`). In pages and actions use `getCurrentUser()` / `requireUser()` from `src/lib/session.ts`; they also make sure the player profile exists. Admins come from `ADMIN_EMAILS` at runtime (`isAdminEmail`).
+- Login without real providers: `pnpm dev` shows a test login on /login (name only). It is also enabled by `ENABLE_DEV_LOGIN=1`, which must never be set in production.
+- Server actions live in `src/app/actions/`; validate every input with Zod.
 - The repo is public: never commit `.env`, secrets, or real user data.
