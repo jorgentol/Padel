@@ -47,7 +47,7 @@ postgres container (Postgres 17, named volume)
 
 ### Stack
 
-- **Next.js (latest stable, App Router), TypeScript strict.** Chosen over SvelteKit because it is the most widely used option, Claude Code is very fluent in it, and `output: "standalone"` gives a small self-contained container.
+- **Next.js (latest stable, App Router), TypeScript strict.** Cache Components (`cacheComponents`) is left off: almost every page is per-user and dynamic, and next-intl reads the locale from request headers in the root layout. Chosen over SvelteKit because it is the most widely used option, Claude Code is very fluent in it, and `output: "standalone"` gives a small self-contained container.
 - **Better Auth** for login. Auth.js (NextAuth) was handed over to the Better Auth team in 2025 and is now mainly in maintenance; Better Auth is the recommended choice for new projects and supports Google, Microsoft, Apple and generic OIDC.
 - **Postgres 17 + Drizzle ORM** with Drizzle Kit migrations. Better Auth has a Drizzle adapter.
 - **Zod** for all input validation (shared between forms and server).
@@ -254,7 +254,7 @@ Authorization rules live in one module (`/src/lib/authz.ts`): only participants 
 ```yaml
 services:
   app:
-    image: ghcr.io/jorgentol/padel-score:latest
+    image: ghcr.io/jorgentol/padel:latest
     env_file: .env
     depends_on: { db: { condition: service_healthy } }
     ports: ["127.0.0.1:3000:3000"]   # or join the proxy's network instead

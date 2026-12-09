@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Padel Games",
+    "description": "Record padel matches, have the result confirmed and see rankings per player and per duo."
+  },
+  "home": {
+    "titleTop": "Padel",
+    "titleBottom": "Games",
+    "intro": "Enter the result after you play, let the other players confirm it and see who is on top. Per player and per duo.",
+    "featuresTitle": "What you can do",
+    "featureMatches": "Record matches with proper sets (6 games per set)",
+    "featureConfirm": "The other players approve the result",
+    "featureStats": "Rankings per player and per duo",
+    "featureGroups": "Private groups with their own leaderboard",
+    "comingSoon": "Sign-in is coming soon."
+  },
+  "language": {
+    "label": "Language",
+    "nl": "Nederlands",
+    "en": "English"
+  }
+}
