@@ -14,6 +14,7 @@ export async function SiteHeader() {
       </Link>
       {user ? (
         <div className="menu">
+          {user.isAdmin ? <Link href="/admin">{t("admin")}</Link> : null}
           <Link href="/settings">{t("settings")}</Link>
           <form action={signOut}>
             <button type="submit" className="link">

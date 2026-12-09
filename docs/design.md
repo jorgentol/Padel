@@ -357,7 +357,7 @@ AUTO_APPROVE_HOURS=24
 5. **M4 Stats and rankings:** SQL views, rankings page, player and duo pages, period filters.
 6. **M5 MMR:** rating domain + tests, replay on confirm/reopen/void, rating history, MMR on player and match pages, MMR sort in rankings (section 8a).
 7. **M6 Groups:** groups, invites, group leaderboards, group-scoped match entry.
-8. **M7 Polish and launch:** PWA manifest and icons, empty states, admin page, backups, README deploy guide for bearserv3, go live on padel.jorgentol.com.
+8. **M7 Polish and launch:** PWA manifest and icons, empty states, admin page (`/admin`: counts, disputed matches, users, guest links; voiding happens on the match page), home page with quick stats and the top 5 of your first group, backups, README deploy guide for bearserv3, go live on padel.jorgentol.com.
 
 ## 16. Open questions (sensible defaults chosen; change if wanted)
 - Default ranking sort: games won (like the old app) vs match wins. Default: games won.

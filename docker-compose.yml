@@ -1,4 +1,4 @@
-# Production example for bearserv3. Copy next to a filled-in .env and run:
+# Production setup for bearserv3 (see README, "Deployment"). Copy next to a filled-in .env and run:
 #   docker compose pull && docker compose up -d
 services:
   app:
