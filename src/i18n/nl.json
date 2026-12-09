@@ -171,7 +171,8 @@
     "games": "Games",
     "notFound": "Wedstrijd niet gevonden.",
     "new": "Nieuwe wedstrijd",
-    "none": "Geen wedstrijden."
+    "none": "Geen wedstrijden.",
+    "myGuests": "Mijn gasten"
   },
   "confirm": {
     "title": "Bevestiging",
@@ -211,6 +212,37 @@
       "already_void": "Deze wedstrijd is al ongeldig.",
       "confirmed": "Een bevestigde wedstrijd kan alleen een beheerder ongeldig maken.",
       "not_found": "Wedstrijd niet gevonden.",
+      "generic": "Dat lukte niet. Probeer het opnieuw."
+    }
+  },
+  "guests": {
+    "title": "Mijn gasten",
+    "intro": "Gasten die jij hebt toegevoegd. Heeft een gast inmiddels een account? Koppel de gast dan aan dat account; alle wedstrijden gaan dan naar die speler zodra die het verzoek accepteert.",
+    "none": "Je hebt nog geen gasten toegevoegd.",
+    "matches": "{count, plural, one {# wedstrijd} other {# wedstrijden}}",
+    "link": "Koppelen aan account",
+    "searchAccount": "Zoek de speler met een account",
+    "noAccounts": "Geen speler met een account gevonden.",
+    "pending": "Wacht op {name} (@{handle})",
+    "cancel": "Verzoek intrekken",
+    "sent": "Verzoek verstuurd.",
+    "settingsLink": "Mijn gasten en koppelingen",
+    "requestsTitle": "Koppelverzoeken",
+    "request": "{requester} zegt dat gast {guest} ({matches, plural, one {# wedstrijd} other {# wedstrijden}}) jij bent.",
+    "requestHint": "Accepteer je, dan worden die wedstrijden van jou.",
+    "accept": "Ja, dat ben ik",
+    "decline": "Nee",
+    "errors": {
+      "not_your_guest": "Alleen wie de gast heeft toegevoegd kan koppelen.",
+      "not_a_guest": "Dit is geen gast.",
+      "already_linked": "Deze gast is al gekoppeld.",
+      "target_not_registered": "Kies een speler met een account.",
+      "self": "Je kunt een gast niet aan jezelf koppelen.",
+      "not_found": "Niet gevonden.",
+      "already_requested": "Er loopt al een verzoek voor deze gast.",
+      "plays_together": "Deze gast en die speler stonden samen in een wedstrijd. Pas die wedstrijd eerst aan.",
+      "not_pending": "Dit verzoek is al afgehandeld.",
+      "not_allowed": "Dat mag je niet doen.",
       "generic": "Dat lukte niet. Probeer het opnieuw."
     }
   }

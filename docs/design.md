@@ -86,12 +86,14 @@ Keep the domain logic in `/src/domain` as pure functions with full unit test cov
 
 ## 4. Players and guest players
 
-A match needs four players but not every friend will have an account yet. Support **guest players**:
+A match needs four players but not every friend will have an account yet. Support **guest players** (rules confirmed by Jorgen on 2026-12-09):
 
-- When entering a match, pick existing players by name/handle, or type a new name to create a guest player (owned by the creator).
-- A guest can be claimed: the app gives a claim link; when that person signs in via the link, the guest is merged into their account and all matches move over.
+- When entering a match, pick existing players by name/handle, or type a new name to create a guest player. The guest belongs to the player who created it.
+- **Guest history:** the creator's guests are listed under "My guests" in the player picker (and on `/guests`), so the same guest is quick to pick again. Other people do not see someone else's guests, except in matches the guest played in.
+- **Linking to an account:** when the guest later signs up, the player who created the guest links it to that account from `/guests` (search registered players, pick one). The account owner gets a link request on their home page and must **accept** it; only then the guest is merged: every match, revision and stat of the guest moves to the account, and the guest disappears from guest lists. The owner can also decline, and the creator can cancel a pending request.
+- A link is refused when the guest and the account played in the same match (one person can't be on court twice); fix that match first.
 - Guests cannot vote. Majority is computed over registered participants (section 7).
-- Guest names are visible only in matches and in groups they belong to; they do not appear in the global ranking until claimed.
+- Guest names are visible only in matches and in groups they belong to; they do not appear in the global ranking until linked.
 
 ## 5. Data model (Postgres, Drizzle)
 
@@ -100,8 +102,13 @@ Better Auth owns `user`, `session`, `account`, `verification`. App tables (UUID 
 ```
 player
   id, user_id (nullable, unique; null = guest), display_name, handle (unique),
-  avatar_url, created_by_player_id (for guests), claimed_at, locale,
+  avatar_url, created_by_player_id (for guests), claimed_at, merged_into_player_id, locale,
   hide_from_rankings (bool), deleted_at (account deleted; row kept for history)
+
+guest_link_request
+  id, guest_player_id, target_player_id, requested_by_player_id,
+  status ('pending'|'accepted'|'declined'|'cancelled'), created_at, resolved_at
+  (at most one pending request per guest)
 
 grp  ("group" is reserved)
   id, name, slug (unique), created_by, is_private (default true)
@@ -217,7 +224,7 @@ Formula (`/src/domain/mmr.ts`, pure and fully unit-tested):
 - Change `Δ = round(K × M × (S − E))` for each player of the team. Partners get the same change except during calibration.
 
 Rules:
-- Only `confirmed` matches are rated. Guests have an MMR too (so their opponents' expectations are right, and a claimed guest keeps it), but guests are not shown in rankings until claimed.
+- Only `confirmed` matches are rated. Guests have an MMR too (so their opponents' expectations are right). After a guest is linked to an account, the replay rates those matches for the account. Guests are not shown in rankings.
 - Matches are rated in play order (`played_on`, `played_at`, `confirmed_at`). Because results can be confirmed late, edited after confirmation, voided, or entered for an earlier date, the ratings are **recomputed by replaying all confirmed matches** whenever a match is confirmed, reopened or voided. At this scale (thousands of matches) that takes milliseconds.
 - Storage: `rating_event(match_id, player_id, mmr_before, mmr_after, delta, calibrating)` rebuilt by the replay, and `player.mmr` + `player.rated_matches` as the current values.
 - UI: MMR on the player page with a small history chart, a "calibrating 3/10" label during calibration, the MMR change per player on the match page (+18 / −18), and MMR as a sort option in the rankings.
@@ -245,7 +252,7 @@ Mobile first, same look as the original: teal theme colour `#1f6f63`, Barlow Con
 | `/players/[handle]` | Profile, stats, partners table, opponents, match history. |
 | `/duos/[handleA]/[handleB]` | Duo stats and shared matches. |
 | `/groups`, `/groups/new`, `/groups/[slug]`, `/groups/join/[token]` | Group list, create, detail with leaderboard, join. |
-| `/claim/[token]` | Claim a guest player. |
+| `/guests` | My guests: matches played, link a guest to an account, pending link requests. |
 | `/settings` | Display name, handle, language, hide from global ranking, linked logins, delete account. |
 | `/admin` | Disputed matches, users, guest merges (admins only). |
 
@@ -268,6 +275,9 @@ POST /api/matches/:id/votes              {vote:'approve'|'object', comment?}
 POST /api/matches/:id/revisions          {teams?, sets, note?}
 POST /api/matches/:id/void               (creator/admin)
 GET  /api/rankings?type=players|duos&sort=&period=&groupId=
+GET  /api/guests                         my guests with match counts
+POST /api/guests/:id/link                {targetPlayerId}   creates a link request
+POST /api/link-requests/:id              {action:'accept'|'decline'|'cancel'}
 POST /api/groups, GET /api/groups/:slug, POST /api/groups/:slug/invites, POST /api/groups/join/:token
 ```
 
@@ -341,9 +351,10 @@ AUTO_APPROVE_HOURS=24
 2. **M1 Auth and profiles:** Better Auth with Google and Microsoft (+ generic OIDC), player profile on first login, settings page.
 3. **M2 Matches:** scoring domain + tests, new-match flow with guests, match list and detail (no confirmation yet; matches stay pending).
 4. **M3 Confirmation:** votes, objections, revisions, 24h sweeper, "To confirm" inbox and badge.
+   **M3b Guest linking:** "My guests" in the picker and on `/guests`, link requests that the account owner accepts, merge of the guest's matches (section 4).
 5. **M4 Stats and rankings:** SQL views, rankings page, player and duo pages, period filters.
 6. **M5 MMR:** rating domain + tests, replay on confirm/reopen/void, rating history, MMR on player and match pages, MMR sort in rankings (section 8a).
-7. **M6 Groups:** groups, invites, group leaderboards, group-scoped match entry, claim links for guests.
+7. **M6 Groups:** groups, invites, group leaderboards, group-scoped match entry.
 8. **M7 Polish and launch:** PWA manifest and icons, empty states, admin page, backups, README deploy guide for bearserv3, go live on padel.jorgentol.com.
 
 ## 16. Open questions (sensible defaults chosen; change if wanted)

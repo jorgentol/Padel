@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { MATCH_FORMATS, type MatchFormat } from "@/domain/scoring";
 import { getPickablePlayers, recentPlayers, todayIn, type PlayerSummary } from "@/lib/matches";
+import { listMyGuests } from "@/lib/guests";
 import { requireUser } from "@/lib/session";
 import { MatchForm } from "./MatchForm";
 
@@ -17,7 +18,19 @@ export default async function NewMatchPage({ searchParams }: PageProps<"/matches
   const format = one(params.format);
   const ids = (one(params.players) ?? "").split(",").filter(Boolean).slice(0, 4);
 
-  const [recent, carried] = await Promise.all([recentPlayers(me.player, 8), getPickablePlayers(me.player, ids)]);
+  const [recent, carried, guests] = await Promise.all([
+    recentPlayers(me.player, 8),
+    getPickablePlayers(me.player, ids),
+    listMyGuests(me.player),
+  ]);
+  const myGuests: PlayerSummary[] = guests.map((g) => ({
+    id: g.id,
+    displayName: g.displayName,
+    handle: g.handle,
+    avatarUrl: null,
+    userId: null,
+    deletedAt: null,
+  }));
   const known = new Map<string, PlayerSummary>(carried.map((p) => [p.id, p]));
   const slots: (PlayerSummary | null)[] =
     ids.length === 4 && ids.includes(me.player.id)
@@ -43,6 +56,7 @@ export default async function NewMatchPage({ searchParams }: PageProps<"/matches
         initialFormat={MATCH_FORMATS.includes(format as MatchFormat) ? (format as MatchFormat) : "best_of_3"}
         initialSlots={slots}
         recent={recent}
+        myGuests={myGuests}
       />
       <BottomNav active="add" />
     </main>

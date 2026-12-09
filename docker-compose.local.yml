@@ -1,0 +1,42 @@
+# Try the app on your own PC (Docker Desktop), built from this source code.
+#   docker compose -f docker-compose.local.yml up -d --build
+# Then open http://localhost:3000 and use the test login (no Google/Microsoft needed).
+# Stop:   docker compose -f docker-compose.local.yml down
+# Reset:  docker compose -f docker-compose.local.yml down -v   (deletes the local database)
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://padel:padel@db:5432/padel
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: local-test-only-secret-do-not-use-in-production
+      # Name-only test login, so you can play as several fake players. Never set this on the server.
+      ENABLE_DEV_LOGIN: "1"
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # Real logins also work locally if you fill these in (redirect URI http://localhost:3000/api/auth/callback/google)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: padel
+      POSTGRES_USER: padel
+      POSTGRES_PASSWORD: padel
+    volumes:
+      - pgdata-local:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U padel -d padel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata-local: {}
