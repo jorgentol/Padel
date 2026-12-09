@@ -14,7 +14,7 @@
     "featureGroups": "Eigen groepen met een eigen ranglijst",
     "signIn": "Inloggen",
     "welcome": "Hallo {name}",
-    "signedInIntro": "Voer een wedstrijd in nadat je gespeeld hebt. De andere spelers bevestigen de uitslag. De ranglijsten komen in de volgende versie.",
+    "signedInIntro": "Voer een wedstrijd in na het spelen. De andere spelers bevestigen de uitslag, daarna telt hij mee voor de ranglijsten en MMR.",
     "yourProfile": "Jouw profiel",
     "handle": "@{handle}",
     "recentMatches": "Mijn laatste wedstrijden",
@@ -376,6 +376,29 @@
       "last_owner": "Een groep heeft minstens één eigenaar nodig. Maak eerst iemand anders eigenaar.",
       "not_found": "Niet gevonden.",
       "invalid_input": "Controleer de invoer."
+    }
+  },
+  "admin": {
+    "title": "Beheer",
+    "users": "Gebruikers",
+    "guests": "Gasten",
+    "groups": "Groepen",
+    "disputed": "Betwiste wedstrijden",
+    "disputedHint": "Open een wedstrijd om hem te annuleren, of vraag de spelers een gecorrigeerde uitslag voor te stellen.",
+    "noDisputed": "Geen betwiste wedstrijden.",
+    "userList": "Gebruikers",
+    "colUser": "Gebruiker",
+    "colMatches": "Beoordeeld",
+    "colJoined": "Lid sinds",
+    "hidden": "verborgen uit ranglijst",
+    "links": "Gastkoppelingen",
+    "noLinks": "Nog geen gastkoppelingen.",
+    "linkLine": "{guest} → {target}",
+    "linkStatus": {
+      "pending": "in afwachting",
+      "accepted": "geaccepteerd",
+      "declined": "geweigerd",
+      "cancelled": "ingetrokken"
     }
   }
 }

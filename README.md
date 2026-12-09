@@ -6,7 +6,7 @@ It grows out of a one-page padel game counter and turns it into a real app: sign
 
 ## Status
 
-Milestones M0 (scaffold), M1 (login and player profiles) and M2 (entering matches) are in place. The full specification is in [docs/design.md](docs/design.md), and the work follows its milestones (section 15), one pull request per milestone.
+All milestones of v1 are in place: login, entering matches with proper padel scoring, confirmation by the other players, guests and guest linking, stats and rankings per player and duo, MMR, private groups, an admin page and an installable app (PWA). The full specification is in [docs/design.md](docs/design.md), and the work follows its milestones (section 15), one pull request per milestone.
 
 ## Stack
 
@@ -58,6 +58,90 @@ Each provider is switched on by setting its variables (see [.env.example](.env.e
 
 `BETTER_AUTH_URL` must be the public URL (`https://padel.jorgentol.com`) and `BETTER_AUTH_SECRET` a random value. Put your own email in `ADMIN_EMAILS`.
 
-## Deployment
+## Deployment (bearserv3, padel.jorgentol.com)
 
-Production runs at https://padel.jorgentol.com. Deployment steps will be added to this README in milestone M7.
+The server runs three containers from [docker-compose.yml](docker-compose.yml): the app (image from GHCR), Postgres, and a daily database backup. Any Linux box with Docker works; these steps assume bearserv3.
+
+### 1. Install
+
+```sh
+mkdir -p ~/padel && cd ~/padel
+curl -fsSLO https://raw.githubusercontent.com/jorgentol/padel/main/docker-compose.yml
+curl -fsSL -o .env https://raw.githubusercontent.com/jorgentol/padel/main/.env.example
+```
+
+Edit `.env`:
+
+| Variable | Value |
+|---|---|
+| `POSTGRES_PASSWORD` | a long random password (`openssl rand -hex 24`) |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | `https://padel.jorgentol.com` |
+| `ADMIN_EMAILS` | your own email (the admin page is at `/admin`) |
+| `GOOGLE_*`, `MICROSOFT_*`, ... | see [Login providers](#login-providers) |
+| `TZ` (optional) | `Europe/Amsterdam` is the default for "today" |
+
+Leave `DATABASE_URL` as it is: docker-compose.yml builds it from `POSTGRES_PASSWORD`. Never set `ENABLE_DEV_LOGIN` here.
+
+```sh
+docker compose pull
+docker compose up -d
+docker compose logs -f app     # "migrate: database is up to date", then the server starts
+curl http://127.0.0.1:3000/api/health   # {"ok":true,"db":true}
+```
+
+### 2. DNS and HTTPS
+
+Point `padel.jorgentol.com` at bearserv3 (an `A`/`AAAA` record, a CNAME, or a Cloudflare Tunnel). The app listens on `127.0.0.1:3000`. Put your reverse proxy in front for TLS:
+
+**Caddy** (Caddyfile):
+
+```
+padel.jorgentol.com {
+	reverse_proxy 127.0.0.1:3000
+}
+```
+
+**Nginx Proxy Manager**: new proxy host `padel.jorgentol.com` → `http://<bearserv3-ip>:3000`, request a Let's Encrypt certificate, force SSL. If NPM runs in Docker, change the app's port line to `"3000:3000"` or put both on one Docker network and use `http://app:3000` (see Traefik below).
+
+**Traefik** (labels on the app service; remove its `ports:` and join Traefik's network):
+
+```yaml
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.padel.rule=Host(`padel.jorgentol.com`)
+      - traefik.http.routers.padel.entrypoints=websecure
+      - traefik.http.routers.padel.tls.certresolver=letsencrypt
+      - traefik.http.services.padel.loadbalancer.server.port=3000
+    networks: [default, traefik]
+```
+
+Then register the login redirect URIs (section above) with `https://padel.jorgentol.com`, sign in, and check that `/admin` works for your email.
+
+### 3. Updates
+
+Every merge to `main` publishes a new `latest` image. To update:
+
+```sh
+cd ~/padel && docker compose pull && docker compose up -d
+```
+
+Migrations run automatically when the app starts. Ratings (MMR) are rebuilt at startup too. Watchtower can automate updates if you like. To pin a version, use a `v*` tag instead of `latest`.
+
+### 4. Backups and restore
+
+The `backup` container writes a compressed `pg_dump` to `~/padel/backups` every day and keeps 7 daily and 4 weekly copies. Copy that folder to your usual backup target as well.
+
+Restore a dump (this replaces the current data):
+
+```sh
+cd ~/padel
+docker compose stop app
+docker compose exec -T db psql -U padel -d postgres -c "DROP DATABASE padel WITH (FORCE)" -c "CREATE DATABASE padel OWNER padel"
+gunzip -c backups/last/padel-latest.sql.gz | docker compose exec -T db psql -U padel -d padel
+docker compose start app
+```
+
+### 5. Install on a phone
+
+Open https://padel.jorgentol.com, then use **Add to Home Screen** (iPhone, Safari share menu) or **Install app** (Android, Chrome menu). It opens full screen like an app.

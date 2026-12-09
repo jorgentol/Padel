@@ -91,6 +91,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/me)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/settings)" = 307
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/rankings)" = 307
+          curl -fsS http://localhost:3000/manifest.webmanifest | grep -q "Padel"
+          curl -fsS -o /dev/null http://localhost:3000/icons/icon-192.png
           curl -fsS http://localhost:3000/api/auth/ok
 
       - name: Log in to GHCR

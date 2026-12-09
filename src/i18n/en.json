@@ -14,7 +14,7 @@
     "featureGroups": "Private groups with their own leaderboard",
     "signIn": "Sign in",
     "welcome": "Hi {name}",
-    "signedInIntro": "Enter a match after you play. The other players confirm the result. The rankings arrive in the next version.",
+    "signedInIntro": "Enter a match after you play. The other players confirm the result, and then it counts for the rankings and MMR.",
     "yourProfile": "Your profile",
     "handle": "@{handle}",
     "recentMatches": "My recent matches",
@@ -376,6 +376,29 @@
       "last_owner": "A group needs at least one owner. Make someone else owner first.",
       "not_found": "Not found.",
       "invalid_input": "Check the input."
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "users": "Users",
+    "guests": "Guests",
+    "groups": "Groups",
+    "disputed": "Disputed matches",
+    "disputedHint": "Open a match to void it, or ask the players to propose a corrected result.",
+    "noDisputed": "No disputed matches.",
+    "userList": "Users",
+    "colUser": "User",
+    "colMatches": "Rated",
+    "colJoined": "Joined",
+    "hidden": "hidden from ranking",
+    "links": "Guest links",
+    "noLinks": "No guest links yet.",
+    "linkLine": "{guest} → {target}",
+    "linkStatus": {
+      "pending": "pending",
+      "accepted": "accepted",
+      "declined": "declined",
+      "cancelled": "cancelled"
     }
   }
 }
