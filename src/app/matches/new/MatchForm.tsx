@@ -16,6 +16,8 @@ interface Props {
   initialFormat: MatchFormat;
   initialSlots: (PlayerSummary | null)[];
   recent: PlayerSummary[];
+  /** Guests I created before (guest history). */
+  myGuests: PlayerSummary[];
   /** Propose-an-edit mode for an existing match (M3). */
   edit?: { matchId: string; sets: SetScore[]; endedEarly: boolean };
 }
@@ -39,7 +41,7 @@ function isSuperSet(format: MatchFormat, index: number): boolean {
   return format === "best_of_3_super_tb" && index === 2;
 }
 
-export function MatchForm({ meId, today, initialDate, initialFormat, initialSlots, recent, edit }: Props) {
+export function MatchForm({ meId, today, initialDate, initialFormat, initialSlots, recent, myGuests, edit }: Props) {
   const t = useTranslations("match");
   const tc = useTranslations("confirm");
   const router = useRouter();
@@ -358,6 +360,7 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
       {picking !== null ? (
         <PlayerPicker
           recent={recent}
+          myGuests={myGuests}
           exclude={slots.filter((p): p is PlayerSummary => !!p).map((p) => p.id)}
           onPick={pick}
           onClose={() => setPicking(null)}
@@ -369,11 +372,13 @@ export function MatchForm({ meId, today, initialDate, initialFormat, initialSlot
 
 function PlayerPicker({
   recent,
+  myGuests,
   exclude,
   onPick,
   onClose,
 }: {
   recent: PlayerSummary[];
+  myGuests: PlayerSummary[];
   exclude: string[];
   onPick: (p: PlayerSummary) => void;
   onClose: () => void;
@@ -401,6 +406,7 @@ function PlayerPicker({
   const name = query.trim();
   const shown = name ? results : null;
   const list = (shown ?? recent).filter((p) => !exclude.includes(p.id));
+  const guestList = shown ? [] : myGuests.filter((p) => !exclude.includes(p.id) && !recent.some((r) => r.id === p.id));
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("pickPlayer")}>
@@ -427,6 +433,20 @@ function PlayerPicker({
           ))}
           {shown && list.length === 0 && !busy ? <li className="hint">{t("noResults")}</li> : null}
         </ul>
+        {guestList.length > 0 ? (
+          <>
+            <div className="section">{t("myGuests")}</div>
+            <ul className={styles.results}>
+              {guestList.map((p) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => onPick(p)}>
+                    {p.displayName} <small>@{p.handle}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         {name ? (
           <>
             <button

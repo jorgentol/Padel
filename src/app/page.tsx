@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/Avatar";
 import { BottomNav } from "@/components/BottomNav";
 import { MatchCard } from "@/components/MatchCard";
+import { LinkRequests } from "@/components/LinkRequests";
 import { SiteHeader } from "@/components/SiteHeader";
+import { incomingRequests } from "@/lib/guests";
 import { getMatchViews, listFreshMatchesForPlayer, matchesToConfirm } from "@/lib/confirmation";
 import { getCurrentUser } from "@/lib/session";
 
@@ -11,6 +13,7 @@ export default async function HomePage() {
   const [user, t] = await Promise.all([getCurrentUser(), getTranslations("home")]);
   const recent = user ? await listFreshMatchesForPlayer(user.player.id, { limit: 5 }) : [];
   const toConfirm = user ? await getMatchViews(await matchesToConfirm(user.player)) : [];
+  const linkRequests = user ? await incomingRequests(user.player) : [];
   return (
     <main className="wrap">
       <SiteHeader />
@@ -33,6 +36,7 @@ export default async function HomePage() {
               <span className="tag">{t("handle", { handle: user.player.handle })}</span>
             </span>
           </Link>
+          <LinkRequests requests={linkRequests} />
           {toConfirm.length > 0 ? (
             <>
               <div className="section">{t("toConfirm")}</div>

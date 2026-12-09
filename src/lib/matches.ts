@@ -84,6 +84,7 @@ export async function searchPlayers(me: Player, query: string, limit = 10): Prom
     .where(
       and(
         isNull(player.deletedAt),
+        isNull(player.mergedIntoPlayerId),
         or(isNotNull(player.userId), eq(player.createdByPlayerId, me.id)),
         or(ilike(player.displayName, like), ilike(player.handle, like)),
       ),
@@ -122,6 +123,7 @@ export async function getPickablePlayers(me: Player, ids: string[]): Promise<Pla
       and(
         inArray(player.id, valid),
         isNull(player.deletedAt),
+        isNull(player.mergedIntoPlayerId),
         or(isNotNull(player.userId), eq(player.createdByPlayerId, me.id)),
       ),
     );
@@ -184,13 +186,21 @@ export async function checkResult(
   if (!result.valid) return { ok: false, error: { code: "invalid_score", result } };
 
   const found = await getDb()
-    .select({ id: player.id, userId: player.userId, createdBy: player.createdByPlayerId, deletedAt: player.deletedAt })
+    .select({
+      id: player.id,
+      userId: player.userId,
+      createdBy: player.createdByPlayerId,
+      deletedAt: player.deletedAt,
+      mergedInto: player.mergedIntoPlayerId,
+    })
     .from(player)
     .where(inArray(player.id, ids));
   // Registered players, guests created by me, or anyone already in the match being edited.
   // Deleted players can't be added (but may stay when already in the match).
   const usable = found.filter(
-    (p) => alreadyInMatch.includes(p.id) || (!p.deletedAt && (p.userId !== null || p.createdBy === me.id)),
+    (p) =>
+      alreadyInMatch.includes(p.id) ||
+      (!p.deletedAt && !p.mergedInto && (p.userId !== null || p.createdBy === me.id)),
   );
   if (usable.length !== 4) return { ok: false, error: { code: "unknown_player" } };
 

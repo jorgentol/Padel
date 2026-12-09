@@ -173,3 +173,8 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .navbadge{position:absolute;top:4px;margin-left:22px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#c0392b;color:#fff;font-size:.7rem;line-height:18px;letter-spacing:0;box-sizing:border-box}
 .bottomnav a{position:relative}
 .toconfirm{border-color:var(--ball);box-shadow:inset 6px 0 0 var(--ball)}
+/* Guest linking */
+.guests{list-style:none;margin:0;padding:0}
+.picklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.picklist button{width:100%;text-align:left;padding:10px 12px;font-weight:600}
+.picklist small{color:var(--muted);font-weight:400}

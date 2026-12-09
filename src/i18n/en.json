@@ -171,7 +171,8 @@
     "games": "Games",
     "notFound": "Match not found.",
     "new": "New match",
-    "none": "No matches."
+    "none": "No matches.",
+    "myGuests": "My guests"
   },
   "confirm": {
     "title": "Confirmation",
@@ -211,6 +212,37 @@
       "already_void": "This match is already void.",
       "confirmed": "Only an admin can void a confirmed match.",
       "not_found": "Match not found.",
+      "generic": "That did not work. Please try again."
+    }
+  },
+  "guests": {
+    "title": "My guests",
+    "intro": "Guests you added. Does a guest have an account now? Link the guest to that account; all their matches move to that player once they accept the request.",
+    "none": "You have not added any guests yet.",
+    "matches": "{count, plural, one {# match} other {# matches}}",
+    "link": "Link to account",
+    "searchAccount": "Search the player with an account",
+    "noAccounts": "No player with an account found.",
+    "pending": "Waiting for {name} (@{handle})",
+    "cancel": "Cancel request",
+    "sent": "Request sent.",
+    "settingsLink": "My guests and links",
+    "requestsTitle": "Link requests",
+    "request": "{requester} says guest {guest} ({matches, plural, one {# match} other {# matches}}) is you.",
+    "requestHint": "If you accept, those matches become yours.",
+    "accept": "Yes, that's me",
+    "decline": "No",
+    "errors": {
+      "not_your_guest": "Only the person who added the guest can link it.",
+      "not_a_guest": "This is not a guest.",
+      "already_linked": "This guest is already linked.",
+      "target_not_registered": "Pick a player with an account.",
+      "self": "You can't link a guest to yourself.",
+      "not_found": "Not found.",
+      "already_requested": "There is already a request for this guest.",
+      "plays_together": "This guest and that player were in the same match. Fix that match first.",
+      "not_pending": "This request was already handled.",
+      "not_allowed": "You are not allowed to do that.",
       "generic": "That did not work. Please try again."
     }
   }

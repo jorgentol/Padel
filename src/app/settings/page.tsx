@@ -10,8 +10,9 @@ import { DeleteAccountForm, ProfileForm } from "./forms";
 
 export default async function SettingsPage() {
   const me = await requireUser();
-  const [t, locale, accounts] = await Promise.all([
+  const [t, tg, locale, accounts] = await Promise.all([
     getTranslations("settings"),
+    getTranslations("guests"),
     getLocale(),
     getAuth().api.listUserAccounts({ headers: await headers() }),
   ]);
@@ -57,6 +58,10 @@ export default async function SettingsPage() {
           </div>
         </>
       ) : null}
+
+      <a href="/guests" className="button">
+        {tg("settingsLink")}
+      </a>
 
       <div className="section">{t("danger")}</div>
       <DeleteAccountForm />

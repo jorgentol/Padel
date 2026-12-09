@@ -112,6 +112,8 @@ export const player = pgTable(
     avatarUrl: text("avatar_url"),
     createdByPlayerId: uuid("created_by_player_id"),
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    /** For a guest that was linked to an account: the account's player. */
+    mergedIntoPlayerId: uuid("merged_into_player_id"),
     locale: text("locale"),
     hideFromRankings: boolean("hide_from_rankings").notNull().default(false),
     /** Set when the user deleted their account; the row stays for match history. */
@@ -235,6 +237,32 @@ export const matchVote = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.revisionId, t.playerId] })],
+);
+
+export const linkStatus = pgEnum("link_status", ["pending", "accepted", "declined", "cancelled"]);
+
+/** A guest's creator asks an account owner to take over the guest's matches. */
+export const guestLinkRequest = pgTable(
+  "guest_link_request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    guestPlayerId: uuid("guest_player_id")
+      .notNull()
+      .references(() => player.id),
+    targetPlayerId: uuid("target_player_id")
+      .notNull()
+      .references(() => player.id),
+    requestedByPlayerId: uuid("requested_by_player_id")
+      .notNull()
+      .references(() => player.id),
+    status: linkStatus("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("guest_link_one_pending_uidx").on(t.guestPlayerId).where(sql`${t.status} = 'pending'`),
+    index("guest_link_target_idx").on(t.targetPlayerId),
+  ],
 );
 
 export type User = typeof user.$inferSelect;
