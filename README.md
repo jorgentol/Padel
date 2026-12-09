@@ -22,7 +22,7 @@ cd padel
 docker compose -f docker-compose.local.yml up -d --build
 ```
 
-The first build takes a few minutes. Then open http://localhost:3000, click **Sign in**, and use the **test login**: type any name (Elmer, Johan, ...) to sign in as that player. Use a second browser or a private window to be another player at the same time, for example to confirm a match.
+The first build takes a few minutes. Then open http://localhost:3000, click **Sign in**, and use the **test login**: type any name to sign in as that player. Use a second browser or a private window to be another player at the same time, for example to confirm a match.
 
 - Stop: `docker compose -f docker-compose.local.yml down`
 - Update after new changes: `git pull` and run the `up -d --build` command again
