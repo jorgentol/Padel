@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { linkLogin } from "@/app/actions/auth";
+import { BottomNav } from "@/components/BottomNav";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getAuth } from "@/lib/auth";
 import { enabledProviders } from "@/lib/providers";
@@ -59,6 +60,7 @@ export default async function SettingsPage() {
 
       <div className="section">{t("danger")}</div>
       <DeleteAccountForm />
+      <BottomNav active="profile" />
     </main>
   );
 }

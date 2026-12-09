@@ -6,7 +6,7 @@ It grows out of a one-page padel game counter and turns it into a real app: sign
 
 ## Status
 
-Milestones M0 (scaffold) and M1 (login and player profiles) are in place. The full specification is in [docs/design.md](docs/design.md), and the work follows its milestones (section 15), one pull request per milestone.
+Milestones M0 (scaffold), M1 (login and player profiles) and M2 (entering matches) are in place. The full specification is in [docs/design.md](docs/design.md), and the work follows its milestones (section 15), one pull request per milestone.
 
 ## Stack
 
@@ -42,4 +42,4 @@ Each provider is switched on by setting its variables (see [.env.example](.env.e
 
 ## Deployment
 
-Production runs at https://padel.jorgentol.com. Deployment steps will be added to this README in milestone M6.
+Production runs at https://padel.jorgentol.com. Deployment steps will be added to this README in milestone M7.

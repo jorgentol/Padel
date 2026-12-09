@@ -27,7 +27,7 @@ Production deployment: Jorgen's media server `bearserv3`, reachable at `https://
 
 ### Non-goals for v1
 
-Live point-by-point scoring on court, Elo/skill ratings, court booking, payments, native mobile apps, email notifications (in-app only for v1). The data model must not block adding Elo later.
+Live point-by-point scoring on court, court booking, payments, native mobile apps, email notifications (in-app only for v1). (An Elo-based MMR was added on 2026-12-09, see section 8a.)
 
 ## 2. Architecture
 
@@ -111,7 +111,7 @@ group_invite
   id, group_id, token (random, unique), created_by, expires_at, max_uses, uses
 
 match
-  id, played_at (date + optional time), location (text, optional),
+  id, played_on (date), played_at (optional time), location (text, optional), ended_early,
   group_id (nullable), format ('best_of_3'|'best_of_3_super_tb'|'one_set'|'best_of_5'),
   status ('pending'|'confirmed'|'disputed'|'void'),
   current_revision_id, created_by_player_id, confirmed_at
@@ -120,7 +120,7 @@ match_player
   unique(match_id, team, slot)
 match_revision            -- every proposed version of the result
   id, match_id, revision_no, proposed_by_player_id, created_at,
-  deadline_at (created_at + 24h), note, superseded_at
+  deadline_at (created_at + 24h), note, ended_early, superseded_at
   players snapshot (jsonb: who is on which team) so edits can fix player mistakes
 match_set
   revision_id, set_no, team1_games, team2_games,
@@ -134,7 +134,7 @@ match_vote
 Notes:
 - `match_player` always mirrors the current revision's player snapshot.
 - A "duo" is not stored: it is the unordered pair `(least(p1,p2), greatest(p1,p2))` of the two players on the same team. Compute duo stats in SQL views.
-- Indexes: `match_player(player_id)`, `match(status, played_at)`, `match(group_id)`, `match_revision(match_id)`.
+- Indexes: `match_player(player_id)`, `match(status, played_on)`, `match(group_id)`, `match_revision(match_id)`.
 
 ## 6. Scoring rules and validation (`/src/domain/scoring.ts`)
 
@@ -191,7 +191,34 @@ For each confirmed match, each team scores: match result (W/L/draw), sets won/lo
   - Win % ranking requires a minimum number of matches (default 5) to appear.
   - Ties share a position, as in the old app.
 - Implement as SQL views (`team_result`, `duo_stats`, `player_stats`) queried with filters; the scale (hundreds to thousands of matches) does not need caching. Keep the domain function for unit tests and make an integration test that compares it against the views.
-- Leave room for an Elo-style rating later: a `rating_event` table can be added without changing the above.
+- MMR is a separate rating next to these stats, see section 8a.
+
+## 8a. MMR rating (added 2026-12-09, decided with Jorgen)
+
+Every player gets an MMR (matchmaking rating) in the spirit of Dota 2, based on Elo. Decisions from the interview:
+
+| Topic | Decision |
+|---|---|
+| Start | Everyone starts at **1000**. |
+| Calibration | The first **10** confirmed matches of a player move their MMR about **twice** as much, so new players find their level quickly. |
+| 2v2 | Personal win or loss: both partners win or both lose. Each side's strength is the **average MMR of its two players**, so a much stronger partner means a smaller gain for a win (and a smaller loss for a defeat), and a weaker partner the opposite. |
+| Margin | **Bigger wins count more**: the change is scaled by the game difference. |
+| Scope | **One global MMR** per player. Group leaderboards can sort by it; there is no per-group MMR. |
+
+Formula (`/src/domain/mmr.ts`, pure and fully unit-tested):
+
+- Team rating `R_A = (r_a1 + r_a2) / 2`, `R_B` likewise.
+- Expected score `E_A = 1 / (1 + 10^((R_B − R_A) / 400))`, `E_B = 1 − E_A`.
+- Actual score `S = 1` win, `0` loss, `0.5` draw (an "ended early" match with level sets and games).
+- Margin multiplier `M = min(1.5, 0.75 + 1.5 × |games_A − games_B| / (games_A + games_B))`, using the match's games won (super tiebreak = 1-0). Examples: 7-6 7-6 → 0.87, 6-4 6-4 → 1.05, 6-3 6-4 → 1.14, 6-1 6-0 → 1.5. Draws use `M = 1`.
+- Per player `K = 32`, or `K = 64` while the player has fewer than 10 rated matches.
+- Change `Δ = round(K × M × (S − E))` for each player of the team. Partners get the same change except during calibration.
+
+Rules:
+- Only `confirmed` matches are rated. Guests have an MMR too (so their opponents' expectations are right, and a claimed guest keeps it), but guests are not shown in rankings until claimed.
+- Matches are rated in play order (`played_on`, `played_at`, `confirmed_at`). Because results can be confirmed late, edited after confirmation, voided, or entered for an earlier date, the ratings are **recomputed by replaying all confirmed matches** whenever a match is confirmed, reopened or voided. At this scale (thousands of matches) that takes milliseconds.
+- Storage: `rating_event(match_id, player_id, mmr_before, mmr_after, delta, calibrating)` rebuilt by the replay, and `player.mmr` + `player.rated_matches` as the current values.
+- UI: MMR on the player page with a small history chart, a "calibrating 3/10" label during calibration, the MMR change per player on the match page (+18 / −18), and MMR as a sort option in the rankings.
 
 ## 9. Groups
 
@@ -233,7 +260,7 @@ GET  /api/players?q=                     search
 POST /api/players/guests                 {displayName}
 GET  /api/players/:handle/stats?period=&groupId=
 GET  /api/matches?status=&groupId=&playerId=
-POST /api/matches                        {playedAt, groupId?, format, endedEarly, teams:[[p,p],[p,p]], sets:[...]}
+POST /api/matches                        {playedOn, playedAt?, location?, groupId?, format, endedEarly, teams:[[p,p],[p,p]], sets:[{team1, team2, tiebreak?, superTiebreak?}]}
 GET  /api/matches/:id
 POST /api/matches/:id/votes              {vote:'approve'|'object', comment?}
 POST /api/matches/:id/revisions          {teams?, sets, note?}
@@ -313,12 +340,13 @@ AUTO_APPROVE_HOURS=24
 3. **M2 Matches:** scoring domain + tests, new-match flow with guests, match list and detail (no confirmation yet; matches stay pending).
 4. **M3 Confirmation:** votes, objections, revisions, 24h sweeper, "To confirm" inbox and badge.
 5. **M4 Stats and rankings:** SQL views, rankings page, player and duo pages, period filters.
-6. **M5 Groups:** groups, invites, group leaderboards, group-scoped match entry, claim links for guests.
-7. **M6 Polish and launch:** PWA manifest and icons, empty states, admin page, backups, README deploy guide for bearserv3, go live on padel.jorgentol.com.
+6. **M5 MMR:** rating domain + tests, replay on confirm/reopen/void, rating history, MMR on player and match pages, MMR sort in rankings (section 8a).
+7. **M6 Groups:** groups, invites, group leaderboards, group-scoped match entry, claim links for guests.
+8. **M7 Polish and launch:** PWA manifest and icons, empty states, admin page, backups, README deploy guide for bearserv3, go live on padel.jorgentol.com.
 
 ## 16. Open questions (sensible defaults chosen; change if wanted)
 - Default ranking sort: games won (like the old app) vs match wins. Default: games won.
 - Apple login: only if Jorgen has an Apple Developer account. Default: off.
 - Majority with guests: counted over registered players only. Default as described.
-- Elo rating: out of scope for v1, model leaves room for it.
+- MMR as the default ranking sort instead of games won: default stays games won; MMR is a sort option.
 - Notifications beyond in-app (email or push): later.
