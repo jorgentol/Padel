@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "Padel Games",
+    "description": "Houd padelwedstrijden bij, laat de uitslag bevestigen en bekijk de ranglijst per speler en per duo."
+  },
+  "home": {
+    "titleTop": "Padel",
+    "titleBottom": "Games",
+    "intro": "Voer na het spelen de uitslag in, laat je medespelers bevestigen en zie wie er bovenaan staat. Per speler en per duo.",
+    "featuresTitle": "Wat kun je ermee",
+    "featureMatches": "Wedstrijden invoeren met echte sets (6 games per set)",
+    "featureConfirm": "De andere spelers keuren de uitslag goed",
+    "featureStats": "Ranglijsten per speler en per duo",
+    "featureGroups": "Eigen groepen met een eigen ranglijst",
+    "comingSoon": "Inloggen komt binnenkort."
+  },
+  "language": {
+    "label": "Taal",
+    "nl": "Nederlands",
+    "en": "English"
+  }
+}
