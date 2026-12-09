@@ -199,3 +199,14 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .board th:first-child,.board td:first-child{padding-left:14px;white-space:nowrap}
 .board th:last-child,.board td:last-child{padding-right:14px}
 .board td.num{font-size:1.5rem}
+/* M5: MMR */
+.mmrcard{display:flex;flex-direction:column;gap:6px}
+.mmrcard .mmr{display:flex;align-items:baseline;gap:10px}
+.mmrcard .mmr b{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.mmrchart{width:100%;height:auto;display:block}
+.mmrchart .line{fill:none;stroke:var(--court);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.mmrchart .base{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
+.mmrchart .dot{fill:var(--court)}
+.delta{font-variant-numeric:tabular-nums;font-weight:600;font-size:.85rem}
+.delta.up{color:var(--court)}
+.delta.down{color:#c0392b}

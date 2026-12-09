@@ -125,6 +125,30 @@ describe.skipIf(!adminUrl)("team_result view", () => {
     expect(s.totals).toEqual(expected().players.get(e));
   });
 
+  it("replays confirmed matches into MMR", async () => {
+    const { recomputeRatings } = await import("@/lib/mmr");
+    const { replay } = await import("@/domain/mmr");
+    const res = await recomputeRatings();
+    expect(res.matches).toBe(3);
+    const confirmed = seeds.filter((x) => x.status === "confirmed");
+    const want = replay(
+      confirmed.map((s, i) => {
+        const r = evaluateMatch("best_of_3", s.sets, { endedEarly: ended(s) });
+        return { matchId: String(i), team1: s.team1, team2: s.team2, team1Games: r.gamesWon[0], team2Games: r.gamesWon[1], winner: r.winner };
+      }),
+    );
+    const s = await stats.playerStats(a);
+    const people = await stats.playersById(ids);
+    for (const id of ids) {
+      expect(people.get(id)!.mmr).toBe(want.ratings.get(id)?.mmr ?? 1000);
+      expect(people.get(id)!.ratedMatches).toBe(want.ratings.get(id)?.rated ?? 0);
+    }
+    expect(s.totals.matches).toBe(3);
+    // Idempotent.
+    await recomputeRatings();
+    expect((await stats.playersById([a])).get(a)!.mmr).toBe(want.ratings.get(a)!.mmr);
+  });
+
   it("builds duo stats", async () => {
     const s = await stats.duoStats(b, a);
     expect(s.totals).toEqual(expected().duos.get(duoKey(a, b)));

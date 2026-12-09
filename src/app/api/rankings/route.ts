@@ -2,14 +2,15 @@ import { PERIODS, SORT_KEYS, winPct, type Period, type SortKey } from "@/domain/
 import { apiError, withUser } from "@/lib/api";
 import { rankings } from "@/lib/stats";
 
-const summary = (p: { id: string; displayName: string; handle: string; avatarUrl: string | null }) => ({
+const summary = (p: { id: string; displayName: string; handle: string; avatarUrl: string | null; mmr: number }) => ({
   id: p.id,
   displayName: p.displayName,
   handle: p.handle,
   avatarUrl: p.avatarUrl,
+  mmr: p.mmr,
 });
 
-/** GET /api/rankings?sort=games|wins|winpct|diff&period=all|year|30d&type=players|duos */
+/** GET /api/rankings?sort=games|wins|winpct|diff|mmr&period=all|year|30d&type=players|duos */
 export function GET(request: Request) {
   return withUser(async () => {
     const q = new URL(request.url).searchParams;

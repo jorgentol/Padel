@@ -60,7 +60,7 @@ export default async function RankingsPage({ searchParams }: PageProps<"/ranking
                 <th scope="col">{type === "players" ? t("colPlayer") : t("colDuo")}</th>
                 <th scope="col">{t("colMatches")}</th>
                 <th scope="col">{t("colWins")}</th>
-                <th scope="col">{t("colGames")}</th>
+                <th scope="col">{sort === "mmr" ? t("colMmr") : t("colGames")}</th>
                 <th scope="col">{t("colDiff")}</th>
                 <th scope="col">{t("colPct")}</th>
               </tr>
@@ -83,7 +83,11 @@ export default async function RankingsPage({ searchParams }: PageProps<"/ranking
                     </td>
                     <td>{row.totals.matches}</td>
                     <td>{row.totals.wins}</td>
-                    <td className={sort === "games" ? "num" : undefined}>{row.totals.gamesWon}</td>
+                    {sort === "mmr" ? (
+                      <td className="num">{row.mmr}</td>
+                    ) : (
+                      <td className={sort === "games" ? "num" : undefined}>{row.totals.gamesWon}</td>
+                    )}
                     <td className={sort === "diff" ? "num" : undefined}>{d > 0 ? `+${d}` : d}</td>
                     <td className={sort === "winpct" ? "num" : undefined}>
                       {row.totals.matches >= MIN_MATCHES ? Math.round(winPct(row.totals) ?? 0) : "–"}
