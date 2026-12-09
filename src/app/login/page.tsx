@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { devSignIn, signInWith } from "@/app/actions/auth";
@@ -48,7 +49,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </form>
       ) : null}
 
-      <p className="hint">{t("privacy")}</p>
+      <p className="hint">
+        {t("privacy")} <Link href="/privacy">{t("privacyLink")}</Link>
+      </p>
     </main>
   );
 }

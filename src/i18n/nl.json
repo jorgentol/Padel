@@ -49,7 +49,8 @@
     "devHint": "Maakt een testaccount aan met deze naam. Staat nooit aan in productie.",
     "devName": "Naam",
     "devSubmit": "Inloggen als testgebruiker",
-    "privacy": "We tonen alleen je weergavenaam en handle aan andere spelers. Je e-mailadres blijft privé."
+    "privacy": "We tonen alleen je weergavenaam en handle aan andere spelers. Je e-mailadres blijft privé.",
+    "privacyLink": "Privacybeleid"
   },
   "settings": {
     "title": "Instellingen",
@@ -406,5 +407,35 @@
       "declined": "geweigerd",
       "cancelled": "ingetrokken"
     }
+  },
+  "privacyPage": {
+    "title": "Privacy",
+    "intro": "Padel Games is een kleine site om padelwedstrijden met vrienden bij te houden. Deze pagina legt uit welke gegevens de site bewaart en waarom.",
+    "what": {
+      "title": "Wat we bewaren",
+      "body": "Als je inlogt met Google, Microsoft of een andere inlogdienst, krijgen we van die dienst je naam, e-mailadres en profielfoto. Daarnaast bewaren we de wedstrijden die jij en anderen invoeren, de stemmen om ze te bevestigen, en de statistieken en ratings die daaruit volgen. Per inlogsessie bewaren we het IP-adres en het type browser, om je account veilig te houden."
+    },
+    "shown": {
+      "title": "Wat anderen zien",
+      "body": "Andere spelers zien je weergavenaam, handle en profielfoto, je wedstrijden en je statistieken. Je e-mailadres wordt nooit aan andere spelers getoond. In Instellingen kun je jezelf verbergen in de algemene ranglijst."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "body": "We gebruiken alleen de cookies die de site nodig heeft: één om je ingelogd te houden en één om je taal te onthouden. Geen advertentie- of trackingcookies en geen analysediensten."
+    },
+    "where": {
+      "title": "Waar de gegevens staan",
+      "body": "De gegevens staan op een eigen server in Nederland, met dagelijkse back-ups die maximaal vier weken bewaard blijven. Ze worden niet verkocht of met anderen gedeeld. De inlogdienst die je kiest (bijvoorbeeld Google) regelt het inloggen onder zijn eigen privacybeleid."
+    },
+    "delete": {
+      "title": "Je gegevens verwijderen",
+      "body": "Je kunt je account op elk moment verwijderen in Instellingen. Je inloggegevens en e-mailadres worden dan gewist. Wedstrijden waarin je speelde blijven bestaan voor de andere spelers, getoond als 'Verwijderde speler'. Back-ups met je gegevens verdwijnen binnen vier weken."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "Vragen over je gegevens? Mail naar",
+      "noEmail": "Vragen over je gegevens? Vraag het de beheerder van deze site."
+    },
+    "back": "Terug naar Padel Games"
   }
 }

@@ -247,6 +247,7 @@ Mobile first, same look as the original: teal theme colour `#1f6f63`, Barlow Con
 | Route | Purpose |
 |---|---|
 | `/` | Signed out: short intro and sign-in buttons. Signed in: "To confirm" list, my recent matches, my quick stats, top 5 of my main group. |
+| `/privacy` | Public privacy policy (what is stored, what others see, cookies, where the data lives, deleting your account); contact email from `CONTACT_EMAIL`. Linked from /login; required for the Google consent screen. |
 | `/login` | Provider buttons. |
 | `/matches/new` | Step 1: date, optional group, format. Step 2: pick 4 players into Team A / Team B (search, recent partners first, add guest). Step 3: set scores with +/- steppers per set, live validation, tiebreak points field appears at 6-6, "ended early" checkbox. Submit. Allow "save and add another" for evenings with several matches (keeps date, group and players). |
 | `/matches` | My matches, filter by status. |
