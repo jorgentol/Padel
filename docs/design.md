@@ -8,7 +8,7 @@ Starting point and visual reference: github.com/MDRobalo/Padel-score (single sta
 Turn the colleague's one-page padel game counter into a real multi-user website that runs in a portable container.
 People sign in with an OpenID Connect account (Google, Microsoft, optionally Apple or any OIDC provider), record matches after play, have the other players confirm the result, and see statistics per duo (pair) and per individual player.
 
-Production deployment: Jorgen's media server `bearserv3`, reachable at `https://padel.jorgentol.com`. The image must run anywhere Docker runs.
+Production deployment: a self-hosted server, reachable at a public HTTPS URL (`https://padel.example.com` in the examples). The image must run anywhere Docker runs.
 
 ### Decisions from the interview
 
@@ -21,7 +21,7 @@ Production deployment: Jorgen's media server `bearserv3`, reachable at `https://
 | Entering results | After play. Any participant enters the four players and the set scores. Any number of matches can be added. |
 | Confirmation | Other participants approve or propose an edit. A majority of players must agree. If nobody objects, the result auto-approves after 24 hours. |
 | Scoring format | Proper padel sets: 6 games to a set (FIP rules, see section 6). |
-| Hosting | Portable Docker image plus Postgres; Jorgen runs it on bearserv3. |
+| Hosting | Portable Docker image plus Postgres; self-hosted on a home server. |
 | Stack | TypeScript full stack: Next.js, Better Auth, Postgres, Drizzle. |
 | Repo | New repo. The colleague's app is inspiration and the base for look and feel; no import of old localStorage data. |
 
@@ -34,7 +34,7 @@ Live point-by-point scoring on court, court booking, payments, native mobile app
 ```
 Browser (mobile first, PWA-capable)
    │ HTTPS
-Reverse proxy on bearserv3 (Caddy/Traefik/NPM, TLS for padel.jorgentol.com)
+Reverse proxy on the server (Caddy/Traefik/NPM, TLS for padel.example.com)
    │ HTTP :3000
 padel-app container (Next.js standalone server, Node 22 LTS)
    ├─ App Router pages (server components)
@@ -78,7 +78,7 @@ Keep the domain logic in `/src/domain` as pure functions with full unit test cov
   - Apple (optional; needs a paid Apple Developer account)
   - Generic OIDC (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_NAME`), e.g. for a self-hosted Authentik/Authelia/Keycloak
 - No passwords stored. Sessions are database-backed with httpOnly, Secure cookies.
-- Redirect URIs: `https://padel.jorgentol.com/api/auth/callback/<provider>`. `BETTER_AUTH_URL` sets the public base URL so the app works behind the proxy.
+- Redirect URIs: `https://padel.example.com/api/auth/callback/<provider>`. `BETTER_AUTH_URL` sets the public base URL so the app works behind the proxy.
 - Account linking: if a new login has the same **verified** email as an existing user, link it to that user.
 - First login creates a player profile: display name (from the provider, editable), unique handle (slug), optional avatar from the provider.
 - Admin: users whose email is in `ADMIN_EMAILS` get role `admin` (can resolve disputes, merge guest players, delete abusive content). Checked at request time, not stored, so changing the env var takes effect on restart.
@@ -322,7 +322,7 @@ volumes: { pgdata: {} }
 ```
 DATABASE_URL=postgres://padel:...@db:5432/padel
 BETTER_AUTH_SECRET=            # openssl rand -base64 32
-BETTER_AUTH_URL=https://padel.jorgentol.com
+BETTER_AUTH_URL=https://padel.example.com
 ADMIN_EMAILS=
 GOOGLE_CLIENT_ID= / GOOGLE_CLIENT_SECRET=
 MICROSOFT_CLIENT_ID= / MICROSOFT_CLIENT_SECRET=
@@ -331,11 +331,11 @@ OIDC_ISSUER= / OIDC_CLIENT_ID= / OIDC_CLIENT_SECRET= / OIDC_NAME=   (optional)
 AUTO_APPROVE_HOURS=24
 ```
 
-### bearserv3 / padel.jorgentol.com
-- DNS: `A`/`AAAA` record (or CNAME / Cloudflare Tunnel) for `padel.jorgentol.com` pointing at bearserv3.
-- TLS and routing by whatever reverse proxy already runs on bearserv3. Provide examples in the README for Caddy (`padel.jorgentol.com { reverse_proxy app:3000 }`), Traefik labels, and Nginx Proxy Manager.
+### Production server
+- DNS: `A`/`AAAA` record (or CNAME / Cloudflare Tunnel) for `padel.example.com` pointing at the server.
+- TLS and routing by whatever reverse proxy already runs on the server. Provide examples in the README for Caddy (`padel.example.com { reverse_proxy app:3000 }`), Traefik labels, and Nginx Proxy Manager.
 - Register the OAuth apps in Google Cloud Console and Microsoft Entra with the redirect URIs from section 3.
-- CI: GitHub Actions builds, tests and pushes the image to GHCR on every push to `main` and on tags. Updating on bearserv3 = `docker compose pull && docker compose up -d` (optionally Watchtower).
+- CI: GitHub Actions builds, tests and pushes the image to GHCR on every push to `main` and on tags. Updating on the server = `docker compose pull && docker compose up -d` (optionally Watchtower).
 
 ## 13. Security and privacy
 - Secrets only from env; never commit `.env`.
@@ -359,7 +359,7 @@ AUTO_APPROVE_HOURS=24
 5. **M4 Stats and rankings:** SQL views, rankings page, player and duo pages, period filters.
 6. **M5 MMR:** rating domain + tests, replay on confirm/reopen/void, rating history, MMR on player and match pages, MMR sort in rankings (section 8a).
 7. **M6 Groups:** groups, invites, group leaderboards, group-scoped match entry.
-8. **M7 Polish and launch:** PWA manifest and icons, empty states, admin page (`/admin`: counts, disputed matches, users, guest links; voiding happens on the match page), home page with quick stats and the top 5 of your first group, backups, README deploy guide for bearserv3, go live on padel.jorgentol.com.
+8. **M7 Polish and launch:** PWA manifest and icons, empty states, admin page (`/admin`: counts, disputed matches, users, guest links; voiding happens on the match page), home page with quick stats and the top 5 of your first group, backups, README deploy guide, go live on the production server.
 
 ## 16. Open questions (sensible defaults chosen; change if wanted)
 - Default ranking sort: games won (like the old app) vs match wins. Default: games won.
