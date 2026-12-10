@@ -52,15 +52,15 @@ CI builds `ghcr.io/jorgentol/padel` for amd64 and arm64 on every push to `main` 
 
 Each provider is switched on by setting its variables (see [.env.example](.env.example)). Register this redirect URI with the provider, using your public URL:
 
-- Google ([Cloud Console](https://console.cloud.google.com/apis/credentials), OAuth client of type "Web application"): `https://padel.jorgentol.com/api/auth/callback/google`
-- Microsoft ([Entra app registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade), supported account types "any organizational directory and personal Microsoft accounts", platform "Web"): `https://padel.jorgentol.com/api/auth/callback/microsoft`
-- Generic OIDC (Authentik, Authelia, Keycloak, ...): `https://padel.jorgentol.com/api/auth/callback/oidc`, with `OIDC_ISSUER` set to the issuer URL
+- Google ([Cloud Console](https://console.cloud.google.com/apis/credentials), OAuth client of type "Web application"): `https://padel.example.com/api/auth/callback/google`
+- Microsoft ([Entra app registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade), supported account types "any organizational directory and personal Microsoft accounts", platform "Web"): `https://padel.example.com/api/auth/callback/microsoft`
+- Generic OIDC (Authentik, Authelia, Keycloak, ...): `https://padel.example.com/api/auth/callback/oidc`, with `OIDC_ISSUER` set to the issuer URL
 
-`BETTER_AUTH_URL` must be the public URL (`https://padel.jorgentol.com`) and `BETTER_AUTH_SECRET` a random value. Put your own email in `ADMIN_EMAILS`.
+`BETTER_AUTH_URL` must be the public URL (`https://padel.example.com`) and `BETTER_AUTH_SECRET` a random value. Put your own email in `ADMIN_EMAILS`.
 
-## Deployment (bearserv3, padel.jorgentol.com)
+## Deployment
 
-The server runs three containers from [docker-compose.yml](docker-compose.yml): the app (image from GHCR), Postgres, and a daily database backup. Any Linux box with Docker works; these steps assume bearserv3.
+The server runs three containers from [docker-compose.yml](docker-compose.yml): the app (image from GHCR), Postgres, and a daily database backup. Any Linux box with Docker works. The examples use `padel.example.com`: replace it with your own domain.
 
 ### 1. Install
 
@@ -76,7 +76,7 @@ Edit `.env`:
 |---|---|
 | `POSTGRES_PASSWORD` | a long random password (`openssl rand -hex 24`) |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | `https://padel.jorgentol.com` |
+| `BETTER_AUTH_URL` | `https://padel.example.com` |
 | `ADMIN_EMAILS` | your own email (the admin page is at `/admin`) |
 | `GOOGLE_*`, `MICROSOFT_*`, ... | see [Login providers](#login-providers) |
 | `TZ` (optional) | `Europe/Amsterdam` is the default for "today" |
@@ -92,31 +92,31 @@ curl http://127.0.0.1:3000/api/health   # {"ok":true,"db":true}
 
 ### 2. DNS and HTTPS
 
-Point `padel.jorgentol.com` at bearserv3 (an `A`/`AAAA` record, a CNAME, or a Cloudflare Tunnel). The app listens on `127.0.0.1:3000`. Put your reverse proxy in front for TLS:
+Point `padel.example.com` at your server (an `A`/`AAAA` record, a CNAME, or a Cloudflare Tunnel). The app listens on `127.0.0.1:3000`. Put your reverse proxy in front for TLS:
 
 **Caddy** (Caddyfile):
 
 ```
-padel.jorgentol.com {
+padel.example.com {
 	reverse_proxy 127.0.0.1:3000
 }
 ```
 
-**Nginx Proxy Manager**: new proxy host `padel.jorgentol.com` → `http://<bearserv3-ip>:3000`, request a Let's Encrypt certificate, force SSL. If NPM runs in Docker, change the app's port line to `"3000:3000"` or put both on one Docker network and use `http://app:3000` (see Traefik below).
+**Nginx Proxy Manager**: new proxy host `padel.example.com` → `http://<server-ip>:3000`, request a Let's Encrypt certificate, force SSL. If NPM runs in Docker, change the app's port line to `"3000:3000"` or put both on one Docker network and use `http://app:3000` (see Traefik below).
 
 **Traefik** (labels on the app service; remove its `ports:` and join Traefik's network):
 
 ```yaml
     labels:
       - traefik.enable=true
-      - traefik.http.routers.padel.rule=Host(`padel.jorgentol.com`)
+      - traefik.http.routers.padel.rule=Host(`padel.example.com`)
       - traefik.http.routers.padel.entrypoints=websecure
       - traefik.http.routers.padel.tls.certresolver=letsencrypt
       - traefik.http.services.padel.loadbalancer.server.port=3000
     networks: [default, traefik]
 ```
 
-Then register the login redirect URIs (section above) with `https://padel.jorgentol.com`, sign in, and check that `/admin` works for your email.
+Then register the login redirect URIs (section above) with `https://padel.example.com`, sign in, and check that `/admin` works for your email.
 
 ### 3. Updates
 
@@ -144,4 +144,4 @@ docker compose start app
 
 ### 5. Install on a phone
 
-Open https://padel.jorgentol.com, then use **Add to Home Screen** (iPhone, Safari share menu) or **Install app** (Android, Chrome menu). It opens full screen like an app.
+Open https://padel.example.com, then use **Add to Home Screen** (iPhone, Safari share menu) or **Install app** (Android, Chrome menu). It opens full screen like an app.
