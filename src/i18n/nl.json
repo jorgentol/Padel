@@ -231,7 +231,7 @@
   },
   "guests": {
     "title": "Mijn gasten",
-    "intro": "Gasten die jij hebt toegevoegd. Heeft een gast inmiddels een account? Koppel de gast dan aan dat account; alle wedstrijden gaan dan naar die speler zodra die het verzoek accepteert.",
+    "intro": "Gasten die jij hebt toegevoegd. Heeft een gast inmiddels een account? Koppel de gast dan aan dat account; alle wedstrijden gaan dan naar die speler zodra die het verzoek accepteert. Dezelfde persoon twee keer toegevoegd? Voeg de twee gasten samen.",
     "none": "Je hebt nog geen gasten toegevoegd.",
     "matches": "{count, plural, one {# wedstrijd} other {# wedstrijden}}",
     "link": "Koppelen aan account",
@@ -246,6 +246,9 @@
     "requestHint": "Accepteer je, dan worden die wedstrijden van jou.",
     "accept": "Ja, dat ben ik",
     "decline": "Nee",
+    "merge": "Samenvoegen met andere gast",
+    "mergePick": "{name} is dezelfde persoon als:",
+    "mergeCancel": "Annuleren",
     "errors": {
       "not_your_guest": "Alleen wie de gast heeft toegevoegd kan koppelen.",
       "not_a_guest": "Dit is geen gast.",
@@ -257,7 +260,9 @@
       "plays_together": "Deze gast en die speler stonden samen in een wedstrijd. Pas die wedstrijd eerst aan.",
       "not_pending": "Dit verzoek is al afgehandeld.",
       "not_allowed": "Dat mag je niet doen.",
-      "generic": "Dat lukte niet. Probeer het opnieuw."
+      "generic": "Dat lukte niet. Probeer het opnieuw.",
+      "same_guest": "Kies een andere gast.",
+      "pending_request": "Voor deze gast loopt een koppelverzoek. Trek dat eerst in."
     }
   },
   "stats": {
