@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
-import { requestLinkAction, resolveLinkAction } from "@/app/actions/guests";
+import { mergeGuestsAction, requestLinkAction, resolveLinkAction } from "@/app/actions/guests";
 import { searchPlayersAction } from "@/app/actions/matches";
 import type { GuestRow } from "@/lib/guests";
 import type { PlayerSummary } from "@/lib/matches";
@@ -16,6 +16,7 @@ export function GuestList({ guests, meId }: { guests: GuestRow[]; meId: string }
   const t = useTranslations("guests");
   const router = useRouter();
   const [linking, setLinking] = useState<string | null>(null);
+  const [merging, setMerging] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PlayerSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +38,7 @@ export function GuestList({ guests, meId }: { guests: GuestRow[]; meId: string }
       if (!res.ok) setError(errorKey(t, res.error));
       else {
         setLinking(null);
+        setMerging(null);
         setQuery("");
         router.refresh();
       }
@@ -76,18 +78,51 @@ export function GuestList({ guests, meId }: { guests: GuestRow[]; meId: string }
                 {query.trim() && accounts.length === 0 && !pending ? <li className="hint">{t("noAccounts")}</li> : null}
               </ul>
             </div>
+          ) : merging === g.id ? (
+            <div className="editform">
+              <span className="hint">{t("mergePick", { name: g.displayName })}</span>
+              <ul className="picklist">
+                {guests
+                  .filter((o) => o.id !== g.id)
+                  .map((o) => (
+                    <li key={o.id}>
+                      <button type="button" disabled={pending} onClick={() => run(() => mergeGuestsAction(g.id, o.id))}>
+                        {o.displayName} <small>@{o.handle}</small>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+              <div className="ebar">
+                <button type="button" onClick={() => setMerging(null)}>
+                  {t("mergeCancel")}
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="ebar">
               <button
                 type="button"
                 onClick={() => {
                   setLinking(g.id);
+                  setMerging(null);
                   setQuery("");
                   setResults([]);
                 }}
               >
                 {t("link")}
               </button>
+              {guests.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMerging(g.id);
+                    setLinking(null);
+                    setError(null);
+                  }}
+                >
+                  {t("merge")}
+                </button>
+              ) : null}
             </div>
           )}
         </li>

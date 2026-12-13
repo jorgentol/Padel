@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canRequestLink, canResolve, playsTogether, replacePlayer, statusAfter, type Teams } from "@/domain/guests";
+import { canMergeGuests, canRequestLink, canResolve, playsTogether, replacePlayer, statusAfter, type Teams } from "@/domain/guests";
 
 const teams: Teams = { team1: ["me", "g"], team2: ["x", "y"] };
 
@@ -55,5 +55,22 @@ describe("canResolve", () => {
 describe("statusAfter", () => {
   it("maps actions to statuses", () => {
     expect([statusAfter("accept"), statusAfter("decline"), statusAfter("cancel")]).toEqual(["accepted", "declined", "cancelled"]);
+  });
+});
+
+describe("canMergeGuests", () => {
+  const a = { id: "a", userId: null, createdByPlayerId: "me", mergedIntoPlayerId: null };
+  const b = { id: "b", userId: null, createdByPlayerId: "me", mergedIntoPlayerId: null };
+  it("lets the creator merge two of their guests", () => {
+    expect(canMergeGuests("me", a, b)).toBeNull();
+  });
+  it("refuses other cases", () => {
+    expect(canMergeGuests("me", a, a)).toBe("same_guest");
+    expect(canMergeGuests("other", a, b)).toBe("not_your_guest");
+    expect(canMergeGuests("me", a, { ...b, createdByPlayerId: "other" })).toBe("not_your_guest");
+    expect(canMergeGuests("me", { ...a, userId: "u1" }, b)).toBe("not_a_guest");
+    expect(canMergeGuests("me", a, { ...b, userId: "u1" })).toBe("not_a_guest");
+    expect(canMergeGuests("me", { ...a, mergedIntoPlayerId: "x" }, b)).toBe("already_linked");
+    expect(canMergeGuests("me", a, { ...b, mergedIntoPlayerId: "x" })).toBe("already_linked");
   });
 });

@@ -92,6 +92,7 @@ A match needs four players but not every friend will have an account yet. Suppor
 - **Guest history:** the creator's guests are listed under "My guests" in the player picker (and on `/guests`), so the same guest is quick to pick again. Other people do not see someone else's guests, except in matches the guest played in.
 - **Linking to an account:** when the guest later signs up, the player who created the guest links it to that account from `/guests` (search registered players, pick one). The account owner gets a link request on their home page and must **accept** it; only then the guest is merged: every match, revision and stat of the guest moves to the account, and the guest disappears from guest lists. The owner can also decline, and the creator can cancel a pending request.
 - A link is refused when the guest and the account played in the same match (one person can't be on court twice); fix that match first.
+- **Merging guests:** when the creator added the same person twice, they merge one of their guests into another of their own guests from `/guests` ("Merge with another guest", then pick the guest to keep). No acceptance is needed because the creator owns both. It moves everything like a link does (matches, revisions, group memberships, ratings are replayed) and the merged guest's profile redirects to the kept guest. Refused when the two guests played in the same match, or when the guest being merged away has a pending link request (cancel it first). Decided by Jorgen on 2026-12-13.
 - Guests cannot vote. Majority is computed over registered participants (section 7).
 - Guest names are visible in matches, in groups they belong to, and in the global ranking (marked "guest", without a profile link for others; decided by Jorgen on 2026-12-09). A guest's profile page stays visible only to its creator.
 
@@ -257,7 +258,7 @@ Mobile first, same look as the original: teal theme colour `#1f6f63`, Barlow Con
 | `/players/[handle]` | Profile, stats, partners table, opponents, match history. |
 | `/duos/[handleA]/[handleB]` | Duo stats and shared matches. |
 | `/groups`, `/groups/new`, `/groups/[slug]`, `/groups/join/[token]` | Group list, create, detail with leaderboard, join. |
-| `/guests` | My guests: matches played, link a guest to an account, pending link requests. |
+| `/guests` | My guests: matches played, link a guest to an account, merge two guests, pending link requests. |
 | `/settings` | Display name, handle, language, hide from global ranking, linked logins, delete account. |
 | `/admin` | Disputed matches, users, guest merges (admins only). |
 
@@ -282,6 +283,7 @@ POST /api/matches/:id/void               (creator/admin)
 GET  /api/rankings?type=players|duos&sort=&period=&group=<slug>
 GET  /api/guests                         my guests with match counts
 POST /api/guests/:id/link                {targetPlayerId}   creates a link request
+POST /api/guests/:id/merge               {intoGuestId}      merges my guest :id into another guest of mine
 POST /api/link-requests/:id              {action:'accept'|'decline'|'cancel'}
 GET|POST /api/groups, GET /api/groups/:slug, POST /api/groups/:slug/invites, POST /api/groups/join/:token
 ```

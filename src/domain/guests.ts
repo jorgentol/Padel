@@ -64,3 +64,19 @@ export function canResolve(
 export function statusAfter(action: LinkAction): LinkStatus {
   return action === "accept" ? "accepted" : action === "decline" ? "declined" : "cancelled";
 }
+
+export type MergeDenied = "not_your_guest" | "not_a_guest" | "already_linked" | "same_guest";
+
+/**
+ * May `meId` merge guest `from` into guest `into` (the same person added twice)?
+ * Both must be my own unlinked guests; no acceptance is needed because I own both.
+ */
+export function canMergeGuests(meId: string, from: GuestInfo, into: GuestInfo): MergeDenied | null {
+  if (from.id === into.id) return "same_guest";
+  for (const g of [from, into]) {
+    if (g.userId !== null) return "not_a_guest";
+    if (g.mergedIntoPlayerId !== null) return "already_linked";
+    if (g.createdByPlayerId !== meId) return "not_your_guest";
+  }
+  return null;
+}

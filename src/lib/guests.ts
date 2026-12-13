@@ -5,12 +5,14 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { guestLinkRequest, matchPlayer, matchRevision, player, type Player } from "@/db/schema";
 import {
+  canMergeGuests,
   canRequestLink,
   canResolve,
   playsTogether,
   replacePlayer,
   statusAfter,
   type LinkAction,
+  type MergeDenied,
   type RequestDenied,
   type ResolveDenied,
 } from "@/domain/guests";
@@ -125,34 +127,81 @@ export async function resolveLink(
     return { ok: false, error: "plays_together" };
   }
 
-  await db.transaction(async (tx) => {
-    const now = new Date();
-    const updated = await tx
-      .update(guestLinkRequest)
-      .set({ status: statusAfter(action), resolvedAt: now })
-      .where(and(eq(guestLinkRequest.id, requestId), eq(guestLinkRequest.status, "pending")))
-      .returning({ id: guestLinkRequest.id });
-    if (updated.length === 0 || action !== "accept") return;
-
-    const guestId = request.guestPlayerId;
-    const targetId = request.targetPlayerId;
-    // Every revision snapshot that mentions the guest.
-    const revisions = await tx
-      .select({ id: matchRevision.id, players: matchRevision.players })
-      .from(matchRevision)
-      .where(sql`${matchRevision.players}::text like ${`%${guestId}%`}`);
-    for (const r of revisions) {
-      if (playsTogether(r.players, guestId, targetId)) continue; // old revision with both: leave history as it was
-      await tx.update(matchRevision).set({ players: replacePlayer(r.players, guestId, targetId) }).where(eq(matchRevision.id, r.id));
-    }
-    await tx.update(matchPlayer).set({ playerId: targetId }).where(eq(matchPlayer.playerId, guestId));
-    await moveMemberships(tx, guestId, targetId);
-    await tx
-      .update(player)
-      .set({ mergedIntoPlayerId: targetId, claimedAt: now })
-      .where(and(eq(player.id, guestId), isNull(player.mergedIntoPlayerId)));
-  });
+  try {
+    await db.transaction(async (tx) => {
+      const now = new Date();
+      const updated = await tx
+        .update(guestLinkRequest)
+        .set({ status: statusAfter(action), resolvedAt: now })
+        .where(and(eq(guestLinkRequest.id, requestId), eq(guestLinkRequest.status, "pending")))
+        .returning({ id: guestLinkRequest.id });
+      if (updated.length === 0 || action !== "accept") return;
+      await movePlayerInto(tx, request.guestPlayerId, request.targetPlayerId, now);
+    });
+  } catch (e) {
+    if (e instanceof Error && e.message === "already_merged") return { ok: false, error: "already_linked" };
+    throw e;
+  }
   if (action === "accept") await recomputeRatingsSafely();
+  return { ok: true };
+}
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/**
+ * Move every match, revision snapshot and group membership of `fromId` to `toId`
+ * and mark `fromId` as merged. Throws when `fromId` was merged in the meantime,
+ * so the transaction rolls back. Ratings are recomputed by the caller afterwards.
+ */
+async function movePlayerInto(tx: Tx, fromId: string, toId: string, now: Date): Promise<void> {
+  const marked = await tx
+    .update(player)
+    .set({ mergedIntoPlayerId: toId, claimedAt: now })
+    .where(and(eq(player.id, fromId), isNull(player.mergedIntoPlayerId)))
+    .returning({ id: player.id });
+  if (marked.length === 0) throw new Error("already_merged");
+  // Every revision snapshot that mentions the player.
+  const revisions = await tx
+    .select({ id: matchRevision.id, players: matchRevision.players })
+    .from(matchRevision)
+    .where(sql`${matchRevision.players}::text like ${`%${fromId}%`}`);
+  for (const r of revisions) {
+    if (playsTogether(r.players, fromId, toId)) continue; // old revision with both: leave history as it was
+    await tx.update(matchRevision).set({ players: replacePlayer(r.players, fromId, toId) }).where(eq(matchRevision.id, r.id));
+  }
+  await tx.update(matchPlayer).set({ playerId: toId }).where(eq(matchPlayer.playerId, fromId));
+  await moveMemberships(tx, fromId, toId);
+}
+
+export type MergeError = MergeDenied | "not_found" | "plays_together" | "pending_request";
+
+/**
+ * Merge my guest `fromId` into my guest `intoId` (the same person added twice).
+ * Everything of `fromId` moves to `intoId`; `fromId` disappears from my guests.
+ */
+export async function mergeGuests(me: Player, fromId: string, intoId: string): Promise<{ ok: true } | { ok: false; error: MergeError }> {
+  const db = getDb();
+  const found = await db.select().from(player).where(inArray(player.id, [fromId, intoId]));
+  const from = found.find((p) => p.id === fromId);
+  const into = found.find((p) => p.id === intoId);
+  if (!from || !into || from.deletedAt || into.deletedAt) return { ok: false, error: "not_found" };
+  const denied = canMergeGuests(me.id, from, into);
+  if (denied) return { ok: false, error: denied };
+  if (await conflictingMatch(fromId, intoId)) return { ok: false, error: "plays_together" };
+  const [open] = await db
+    .select({ id: guestLinkRequest.id })
+    .from(guestLinkRequest)
+    .where(and(eq(guestLinkRequest.guestPlayerId, fromId), eq(guestLinkRequest.status, "pending")))
+    .limit(1);
+  if (open) return { ok: false, error: "pending_request" };
+
+  try {
+    await db.transaction((tx) => movePlayerInto(tx, fromId, intoId, new Date()));
+  } catch (e) {
+    if (e instanceof Error && e.message === "already_merged") return { ok: false, error: "already_linked" };
+    throw e;
+  }
+  await recomputeRatingsSafely();
   return { ok: true };
 }
 
